@@ -1,0 +1,114 @@
+/* The Worker's server-rendered device approval page. */
+:root {
+  /* The web app's palette: light only. */
+  color-scheme: light;
+  --bg: #f5f7fb;
+  --surface: #fff;
+  --text: #17283f;
+  --muted: #60718a;
+  --border: #dce4ef;
+  --accent: #1765ce;
+  --accent-text: #fff;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main {
+  max-width: 520px;
+  margin: 64px auto;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+main::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 18px;
+  background: url("/relocker.svg") center / contain no-repeat;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin-top: 0;
+}
+
+p {
+  color: var(--muted);
+}
+
+p strong,
+code {
+  color: var(--text);
+}
+
+/* A Chrome callback host is 50 characters with no break points. */
+code {
+  overflow-wrap: anywhere;
+}
+
+/* The "?" that opens an explanation, as in the web app. */
+summary {
+  width: fit-content;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: "?";
+  display: inline-block;
+  width: 22px;
+  margin-right: 6px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+
+details p {
+  margin: 8px 0 0;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+button {
+  font: inherit;
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+@media (max-width: 560px) {
+  main {
+    margin: 16px;
+  }
+}

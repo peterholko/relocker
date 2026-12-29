@@ -1,0 +1,53 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.local
+.DS_Store
+# Exports and imports must never be committed, encrypted or not.
+*.rlkexport
+*.rlauth
+*.csv
+relocker-export-*.json
+relocker-backup-*.json
+# Copies of the server key and the database, by the names the old guides used.
+relocker-server-key.b64
+relocker.sql
+# Private keys, signing certificates and provisioning profiles: the GitHub App's key, Apple's, SSH's.
+*.pem
+*.p8
+*.p12
+*.pfx
+*.key
+*.cer
+*.certSigningRequest
+*.provisionprofile
+*.mobileprovision
+*.keychain-db
+id_rsa*
+id_ecdsa*
+id_ed25519*
+# Local runtime secrets and database files, even when a custom path is used.
+.env
+.env.*
+!.env.example
+server-key
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db3
+*.db3-*
+# A server's data folder. The second is the old Node server's: checking out node-host-final and
+# running it leaves a setup token there.
+/data/
+apps/server/data/
+# Which commit an Apple build came from, written before each build (apps/apple/scripts/stamp-build.sh).
+apps/apple/Config/RelockerBuild.plist
+apps/apple/Config/RelockerBuild.plist.new
+# Your own deployment settings for the Cloudflare Worker (domain, database ID, app IDs).
+apps/worker/wrangler.local.jsonc

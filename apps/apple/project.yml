@@ -1,0 +1,364 @@
+# XcodeGen spec for Relocker's Apple apps: `xcodegen generate`, then open
+# Relocker.xcodeproj. The targets are thin: the logic is the RelockerKit
+# package next to this file, whose checks run without Xcode
+# (`swift run relocker-checks` in RelockerKit).
+#
+# Before building: copy Config/Local.xcconfig.example to Config/Local.xcconfig
+# and set your team. The App IDs, the iPhone's App Group and the associated
+# domain must exist in your Apple Developer account (Xcode's automatic signing
+# creates them). The Mac's App Group begins with your team ID and needs none.
+name: Relocker
+options:
+  deploymentTarget:
+    iOS: "17.4"
+    macOS: "14.4"
+  createIntermediateGroups: true
+  # Makes the file the apps read their build from, which must be there before the first build.
+  preGenCommand: scripts/stamp-build.sh
+configFiles:
+  Debug: Config/Relocker.xcconfig
+  Release: Config/Relocker.xcconfig
+# Each app has a version of its own. Raise it when that app changes. An AutoFill extension takes
+# its app's, which the system expects to match.
+settingGroups:
+  iPhoneVersion:
+    MARKETING_VERSION: "0.2.1"
+  MacVersion:
+    MARKETING_VERSION: "0.1.1"
+  OTPVersion:
+    MARKETING_VERSION: "0.2.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    # For the UI tests only.
+    MARKETING_VERSION: "0.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    # The Mac has an app of its own (RelockerMac), so Xcode doesn't offer to run the iPhone apps there.
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+packages:
+  RelockerKit:
+    path: RelockerKit
+
+targets:
+  Relocker:
+    type: application
+    platform: iOS
+    sources:
+      - path: iOS/App
+      - path: Config/RelockerBuild.plist
+        buildPhase: resources
+    dependencies:
+      - package: RelockerKit
+        product: RelockerUI
+      # Optional: approving leases for the Mac service. Only this target links it.
+      - package: RelockerKit
+        product: RelockerLeasesUI
+      - target: RelockerAutoFill
+        embed: true
+    info:
+      path: iOS/App/Info.plist
+      properties:
+        CFBundleDisplayName: Relocker
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSFaceIDUsageDescription: Unlock your logins and passkeys.
+        NSCameraUsageDescription: Scan the link code on your computer, or the Secret Key on your Emergency Kit. Nothing is recorded.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        RelockerOrigin: $(RELOCKER_ORIGIN)
+        RelockerAppGroup: $(RELOCKER_APP_GROUP)
+        RelockerKeychainGroup: $(RELOCKER_KEYCHAIN_GROUP)
+        # The app's own Keychain group, which the AutoFill extension can't open. The lease
+        # approval key is kept there.
+        RelockerPrivateKeychainGroup: $(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)
+    entitlements:
+      path: iOS/App/Relocker.entitlements
+      properties:
+        com.apple.developer.authentication-services.autofill-credential-provider: true
+        com.apple.security.application-groups: [$(RELOCKER_APP_GROUP)]
+        keychain-access-groups: [$(RELOCKER_KEYCHAIN_GROUP)]
+        com.apple.developer.associated-domains:
+          - applinks:$(RELOCKER_DOMAIN)
+          - webcredentials:$(RELOCKER_DOMAIN)
+    settings:
+      groups: [iPhoneVersion]
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(RELOCKER_BUNDLE_PREFIX)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+
+  RelockerAutoFill:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: iOS/AutoFill
+    dependencies:
+      - package: RelockerKit
+        product: RelockerUI
+    info:
+      path: iOS/AutoFill/Info.plist
+      properties:
+        CFBundleDisplayName: Relocker
+        NSFaceIDUsageDescription: Unlock your logins and passkeys for AutoFill.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        RelockerOrigin: $(RELOCKER_ORIGIN)
+        RelockerAppGroup: $(RELOCKER_APP_GROUP)
+        RelockerKeychainGroup: $(RELOCKER_KEYCHAIN_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.authentication-services-credential-provider-ui
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).CredentialProviderViewController
+          NSExtensionAttributes:
+            ASCredentialProviderExtensionShowsConfigurationUI: true
+            ASCredentialProviderExtensionCapabilities:
+              ProvidesPasswords: true
+              ProvidesPasskeys: true
+              # iOS 26.2 and later; older ones ignore it. macOS has no such request.
+              SupportsSavePasswordCredentials: true
+    entitlements:
+      path: iOS/AutoFill/RelockerAutoFill.entitlements
+      properties:
+        com.apple.developer.authentication-services.autofill-credential-provider: true
+        com.apple.security.application-groups: [$(RELOCKER_APP_GROUP)]
+        keychain-access-groups: [$(RELOCKER_KEYCHAIN_GROUP)]
+    settings:
+      groups: [iPhoneVersion]
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(RELOCKER_BUNDLE_PREFIX).autofill
+        TARGETED_DEVICE_FAMILY: "1"
+
+  RelockerMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: macOS/App
+      - path: Config/RelockerBuild.plist
+        buildPhase: resources
+    dependencies:
+      - package: RelockerKit
+        product: RelockerUI
+      - target: RelockerMacAutoFill
+        embed: true
+    info:
+      path: macOS/App/Info.plist
+      properties:
+        CFBundleDisplayName: Relocker
+        CFBundleName: Relocker
+        LSApplicationCategoryType: public.app-category.productivity
+        LSMultipleInstancesProhibited: true
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        RelockerOrigin: $(RELOCKER_ORIGIN)
+        RelockerAppGroup: $(RELOCKER_APP_GROUP)
+        RelockerKeychainGroup: $(RELOCKER_KEYCHAIN_GROUP)
+    entitlements:
+      path: macOS/App/RelockerMac.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.developer.authentication-services.autofill-credential-provider: true
+        com.apple.security.application-groups: [$(RELOCKER_APP_GROUP)]
+        keychain-access-groups: [$(RELOCKER_KEYCHAIN_GROUP)]
+        com.apple.developer.associated-domains:
+          - applinks:$(RELOCKER_DOMAIN)
+          - webcredentials:$(RELOCKER_DOMAIN)
+    settings:
+      groups: [MacVersion]
+      base:
+        PRODUCT_NAME: Relocker
+        PRODUCT_BUNDLE_IDENTIFIER: $(RELOCKER_BUNDLE_PREFIX).mac
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # The web app's blue, and a lighter one in dark mode (macOS/App/Assets.xcassets).
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # Refuses injected libraries and unsigned code.
+        ENABLE_HARDENED_RUNTIME: YES
+
+  RelockerMacAutoFill:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: macOS/AutoFill
+    dependencies:
+      - package: RelockerKit
+        product: RelockerUI
+    info:
+      path: macOS/AutoFill/Info.plist
+      properties:
+        CFBundleDisplayName: Relocker
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        RelockerOrigin: $(RELOCKER_ORIGIN)
+        RelockerAppGroup: $(RELOCKER_APP_GROUP)
+        RelockerKeychainGroup: $(RELOCKER_KEYCHAIN_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.authentication-services-credential-provider-ui
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).CredentialProviderViewController
+          NSExtensionAttributes:
+            ASCredentialProviderExtensionShowsConfigurationUI: true
+            ASCredentialProviderExtensionCapabilities:
+              ProvidesPasswords: true
+              ProvidesPasskeys: true
+    entitlements:
+      path: macOS/AutoFill/RelockerMacAutoFill.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.developer.authentication-services.autofill-credential-provider: true
+        com.apple.security.application-groups: [$(RELOCKER_APP_GROUP)]
+        keychain-access-groups: [$(RELOCKER_KEYCHAIN_GROUP)]
+    settings:
+      groups: [MacVersion]
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(RELOCKER_BUNDLE_PREFIX).mac.autofill
+        ENABLE_HARDENED_RUNTIME: YES
+
+  # Relocker OTP, the separate app for offline sign-in codes, Relocker's own included. It shares
+  # no App Group or Keychain group with Relocker and never talks to the server.
+  RelockerAuthenticator:
+    type: application
+    platform: iOS
+    sources:
+      - path: Authenticator
+      - path: Config/RelockerBuild.plist
+        buildPhase: resources
+    dependencies:
+      - package: RelockerKit
+        product: AuthenticatorCore
+    info:
+      path: Authenticator/Info.plist
+      properties:
+        CFBundleDisplayName: Relocker OTP
+        CFBundleName: Relocker OTP
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSFaceIDUsageDescription: Unlock your sign-in codes.
+        NSCameraUsageDescription: Scan a site's setup QR code. Nothing is recorded or sent anywhere.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER).backup
+            UTTypeDescription: Relocker OTP Backup
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [rlauth]
+    settings:
+      groups: [OTPVersion]
+      base:
+        PRODUCT_NAME: RelockerAuthenticator
+        PRODUCT_BUNDLE_IDENTIFIER: $(RELOCKER_BUNDLE_PREFIX).authenticator
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+
+  # Drives the Authenticator in the simulator. Run it with scripts/authenticator-ui-test.sh.
+  RelockerAuthenticatorUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: AuthenticatorUITests
+    dependencies:
+      - target: RelockerAuthenticator
+      - package: RelockerKit
+        product: AuthenticatorCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(RELOCKER_BUNDLE_PREFIX).authenticator.uitests
+        TEST_TARGET_NAME: RelockerAuthenticator
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+
+  # Only for the test below: Relocker's lease approval screens, with the server and the Mac played
+  # in memory. Never installed on your iPhone, and not part of Relocker.
+  LeaseTestHost:
+    type: application
+    platform: iOS
+    sources:
+      - path: LeaseTestHost
+    dependencies:
+      - package: RelockerKit
+        product: RelockerLeasesUI
+      - package: RelockerKit
+        product: RelockerLeases
+      - package: RelockerKit
+        product: RelockerCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(RELOCKER_BUNDLE_PREFIX).leasetest
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+
+  # Run it with scripts/lease-ui-test.sh.
+  LeaseUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: LeaseUITests
+    dependencies:
+      - target: LeaseTestHost
+      - package: RelockerKit
+        product: RelockerLeases
+      - package: RelockerKit
+        product: RelockerCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(RELOCKER_BUNDLE_PREFIX).leasetest.uitests
+        TEST_TARGET_NAME: LeaseTestHost
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Relocker:
+    build:
+      targets:
+        Relocker: all
+        RelockerAutoFill: all
+      preActions:
+        - name: Note which build this is
+          settingsTarget: Relocker
+          script: '"$SRCROOT/scripts/stamp-build.sh"'
+    run:
+      config: Debug
+    archive:
+      config: Release
+  RelockerMac:
+    build:
+      targets:
+        RelockerMac: all
+        RelockerMacAutoFill: all
+      preActions:
+        - name: Note which build this is
+          settingsTarget: RelockerMac
+          script: '"$SRCROOT/scripts/stamp-build.sh"'
+    run:
+      config: Debug
+    archive:
+      config: Release
+  RelockerAuthenticator:
+    build:
+      targets:
+        RelockerAuthenticator: all
+      preActions:
+        - name: Note which build this is
+          settingsTarget: RelockerAuthenticator
+          script: '"$SRCROOT/scripts/stamp-build.sh"'
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - RelockerAuthenticatorUITests
+    archive:
+      config: Release
+  LeaseUITests:
+    build:
+      targets:
+        LeaseTestHost: all
+    test:
+      config: Debug
+      targets:
+        - LeaseUITests

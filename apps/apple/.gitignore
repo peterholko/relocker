@@ -1,0 +1,10 @@
+Config/Local.xcconfig
+*.xcodeproj/
+DerivedData*/
+# Written by `xcodegen generate` from project.yml.
+iOS/App/Info.plist
+iOS/AutoFill/Info.plist
+macOS/App/Info.plist
+macOS/AutoFill/Info.plist
+Authenticator/Info.plist
+*.entitlements

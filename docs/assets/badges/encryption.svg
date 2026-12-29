@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="154" height="20" role="img" aria-label="encryption: end-to-end">
+  <title>encryption: end-to-end</title>
+  <rect width="76" height="20" fill="#555"/>
+  <rect x="76" width="78" height="20" fill="#1765ce"/>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+    <text x="38" y="14">encryption</text>
+    <text x="115" y="14">end-to-end</text>
+  </g>
+</svg>

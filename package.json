@@ -1,0 +1,25 @@
+{
+  "name": "relocker",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "^24.24.0 || >=26.15.1"
+  },
+  "scripts": {
+    "build": "npm run build --workspace @relocker/web && npm run build --workspace @relocker/extension",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "vectors": "npm run vectors --workspace @relocker/crypto"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

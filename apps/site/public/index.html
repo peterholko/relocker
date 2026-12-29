@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relocker · A password vault you host yourself</title>
+  <meta name="description" content="Relocker is a self-hosted password manager for one person. Your devices encrypt vault items; your server stores ciphertext, sign-in data and device metadata.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f9ff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#060c1d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Relocker · A password vault you host yourself">
+  <meta property="og:description" content="Vault items are encrypted on your devices and synced through your own server, alongside sign-in data and device metadata.">
+  <meta property="og:url" content="https://relocker.dev/">
+  <meta property="og:image" content="https://relocker.dev/assets/share.png">
+  <link rel="canonical" href="https://relocker.dev/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 2.8v5.7c0 4.6-3.1 8-7.5 9.5-4.4-1.5-7.5-4.9-7.5-9.5V5.8z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.6"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.4 12.6L20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></symbol>
+    <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M5 4l13 6.5-5.5 1.6-1.9 5.6z"/><path d="M13 13l5 5"/></symbol>
+    <symbol id="i-devices" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="13" height="10" rx="1.5"/><path d="M6 18.5h6"/><rect x="17" y="8.5" width="4.5" height="11" rx="1"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v6h-6M17 20.5v-1"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+    <symbol id="i-feather" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 017 0v3"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path class="fill" d="M12 2.2a9.9 9.9 0 00-3.13 19.3c.5.09.68-.21.68-.48v-1.68c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 015 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A9.9 9.9 0 0012 2.2z"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="/" aria-label="Relocker home">
+        <img src="/assets/relocker.svg" alt="" width="32" height="32">
+        <span>Relocker</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#apps">Apps</a>
+        <a href="#host">Self-host</a>
+        <a href="#security">Security</a>
+      </nav>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/peterholko/relocker">
+        <svg class="ico"><use href="#i-github"/></svg><span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="status"><span class="dot" aria-hidden="true"></span>Early · no independent audit yet</p>
+          <h1>A password vault you host yourself, <span class="grad">on a server that can't read it.</span></h1>
+          <p class="lede">Relocker encrypts your passwords, passkeys and keys on your own devices and syncs them through a server you run. The server stores encrypted items, sign-in data and device metadata.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#how">How it works<svg class="ico"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-ghost" href="https://github.com/peterholko/relocker"><svg class="ico"><use href="#i-github"/></svg>Source on GitHub</a>
+          </div>
+          <p class="fine"><svg class="ico"><use href="#i-lock"/></svg>MIT licensed. Internal reviews done; no independent security audit yet.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <img class="app-icon big" src="/assets/relocker.svg" alt="" width="240" height="240">
+          <img class="app-icon small" src="/assets/relocker-otp.png" alt="" width="132" height="132">
+        </div>
+      </div>
+
+      <div class="wrap">
+        <figure class="shot">
+          <div class="shot-bar" aria-hidden="true"><span></span><span></span><span></span><em>Your vault, on your domain</em></div>
+          <img src="/assets/web-vault.webp" width="1600" height="700" alt="The Relocker web app: a list of logins, API keys and notes, and one login open with its username, a hidden password and a live one-time code.">
+        </figure>
+      </div>
+    </section>
+
+    <section class="strip" aria-label="Where it runs">
+      <div class="wrap strip-row">
+        <span class="strip-label">Works on</span>
+        <ul>
+          <li>Web</li><li>Chrome</li><li>iPhone</li><li>Mac</li>
+        </ul>
+        <span class="strip-label">Hosts on</span>
+        <ul>
+          <li>Cloudflare Workers</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">Features</p>
+          <h2>Everything you sign in with, in a vault for one.</h2>
+          <p>Logins with their one-time codes, passkeys, API keys, certificates with their expiry dates, and secure notes.</p>
+        </header>
+        <ul class="cards">
+          <li class="card"><svg class="ico-lg"><use href="#i-shield"/></svg><h3>Client-side item encryption</h3><p>Vault item contents, including titles, websites, usernames, notes and passwords, are encrypted before they leave your device.</p></li>
+          <li class="card"><svg class="ico-lg"><use href="#i-key"/></svg><h3>Three things to sign in</h3><p>A master password, a Secret Key from your printed Emergency Kit, and a one-time code. A stolen database alone cannot verify password guesses without your Secret Key.</p></li>
+          <li class="card"><svg class="ico-lg"><use href="#i-pointer"/></svg><h3>Fills where you sign in</h3><p>A click in Chrome, or AutoFill behind Face ID and Touch ID on iPhone and Mac. Matching logins appear for the current site; filling one saved elsewhere requires an explicit choice.</p></li>
+          <li class="card"><svg class="ico-lg"><use href="#i-devices"/></svg><h3>Each device gets what it needs</h3><p>Chrome receives the key for logins and nothing else, so it can't open your API keys or passkeys.</p></li>
+          <li class="card"><svg class="ico-lg"><use href="#i-qr"/></svg><h3>Devices you approve</h3><p>Every device is linked through an approval that needs a fresh code. An iPhone links by scanning a one-time QR code.</p></li>
+          <li class="card"><svg class="ico-lg"><use href="#i-archive"/></svg><h3>Backups you can check</h3><p>Download an encrypted backup, verify that it opens, and restore it onto an empty server. A plain export is there if you ever want to leave.</p></li>
+          <li class="card"><svg class="ico-lg"><use href="#i-list"/></svg><h3>A record of what happened</h3><p>Sign-ins, new devices, exports and item changes are listed in an activity log.</p></li>
+          <li class="card"><svg class="ico-lg"><use href="#i-home"/></svg><h3>Kept to your network</h3><p>One setting makes the server refuse every address but your own. Away from home, the apps keep filling from the copy they hold.</p></li>
+          <li class="card"><svg class="ico-lg"><use href="#i-feather"/></svg><h3>Nothing extra</h3><p>No email, no analytics, no third-party crypto libraries: WebCrypto in TypeScript, and Apple's CryptoKit, CommonCrypto and Security frameworks in Swift.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="how" class="section section-tint">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2>Keys are made on your devices, and stay there.</h2>
+          <p>Your item keys come from your master password and a Secret Key that never leave your devices. A copy of the database cannot open an item. A compromised host could change the web app and capture secrets when you next use it.</p>
+        </header>
+
+        <div class="flow" role="img" aria-label="The master password, stretched with PBKDF2, and the Secret Key are combined with HKDF into two keys. The unlock key stays on your device and opens your items. The server stores item ciphertext and a hash of the sign-in key, along with other sign-in and device data.">
+          <div class="flow-col">
+            <span class="chip">Master password</span>
+            <span class="op">PBKDF2-SHA256 · 1,000,000 rounds</span>
+            <span class="chip">Secret Key · 32 random bytes</span>
+          </div>
+          <div class="flow-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg><span>HKDF-SHA256</span></div>
+          <div class="flow-col">
+            <span class="chip chip-key">Unlock key</span>
+            <span class="op">opens a key per collection, then per item</span>
+            <span class="chip chip-key">Sign-in key</span>
+          </div>
+          <div class="flow-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg><span>over HTTPS</span></div>
+          <div class="flow-col flow-server">
+            <span class="flow-title">Your server</span>
+            <span class="chip chip-dim">A hash of the sign-in key</span>
+            <span class="chip chip-dim">Items as AES-256-GCM ciphertext</span>
+          </div>
+        </div>
+
+        <ol class="steps">
+          <li><h3>On your device</h3><p>The master password is stretched with PBKDF2 and combined with the Secret Key. That gives two unrelated keys: one unlocks the vault, the other signs you in.</p></li>
+          <li><h3>On your server</h3><p>The server stores item ciphertext, a hash of the sign-in key, an authenticator seed encrypted under a server-held key, and device and activity metadata. It checks your sign-in and hands back ciphertext.</p></li>
+          <li><h3>Back on your device</h3><p>The unlock key opens a key for each collection, and each item is sealed under its own key. Its ID and version are bound into the encryption, so one item can't be passed off as another, or as an older version.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="apps" class="section">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">The apps</p>
+          <h2>One vault everywhere, and one code kept apart.</h2>
+          <p>Relocker comes with a web app, a Chrome extension, iPhone and Mac apps, and a small offline app for the code that unlocks it all.</p>
+        </header>
+        <div class="apps">
+          <article class="app">
+            <img class="app-icon" src="/assets/relocker.svg" alt="" width="88" height="88">
+            <div>
+              <h3>Relocker</h3>
+              <p class="app-sub">Web · Chrome · iPhone · Mac</p>
+              <ul class="ticks">
+                <li><strong>Web app:</strong> the whole vault, the password generator, devices, backups and the activity log.</li>
+                <li><strong>Chrome extension:</strong> fills logins and one-time codes on a click, with no always-on content script.</li>
+                <li><strong>iPhone and Mac:</strong> AutoFill for passwords and passkeys, unlocked with Face ID, Touch ID or Apple Watch. Relocker is your passkey provider.</li>
+              </ul>
+            </div>
+          </article>
+          <article class="app">
+            <img class="app-icon" src="/assets/relocker-otp.png" alt="" width="88" height="88">
+            <div>
+              <h3>Relocker OTP</h3>
+              <p class="app-sub">iPhone · offline</p>
+              <ul class="ticks">
+                <li><strong>The code that unlocks Relocker,</strong> kept out of the vault and out of the Relocker app. A compromised Relocker app gets only your logins and passkeys.</li>
+                <li><strong>Offline:</strong> it makes no network requests and shares nothing with Relocker. Its accounts are sealed on the phone, with encrypted backups.</li>
+                <li><strong>Optional:</strong> it's the same phone, not a second device, and any authenticator app works in its place.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="host" class="section section-tint">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">Self-host</p>
+          <h2>It runs in your own Cloudflare account.</h2>
+          <p>One Worker and one D1 database. The apps and the extension simply point at your address. A separate server for your own machine is in development.</p>
+        </header>
+        <div class="hosts">
+          <article class="host">
+            <h3>Cloudflare</h3>
+            <dl>
+              <div><dt>Runs on</dt><dd>Workers</dd></div>
+              <div><dt>Database</dt><dd>D1</dd></div>
+              <div><dt>HTTPS</dt><dd>Cloudflare's</dd></div>
+              <div><dt>Cost</dt><dd>Fits the free plan</dd></div>
+            </dl>
+<pre><code>npm install &amp;&amp; npm run build --workspace @relocker/web
+cd apps/worker
+npx wrangler d1 create relocker
+cp wrangler.jsonc wrangler.local.jsonc  # domain &amp; database ID
+# set SERVER_KEY_B64 &amp; SETUP_TOKEN via wrangler secret put
+npm run d1:migrate:production &amp;&amp; npm run deploy</code></pre>
+          </article>
+        </div>
+        <p class="note">Then open your domain, create the vault and print your Emergency Kit. The extension and the Apple apps are built from source and pointed at your server.</p>
+      </div>
+    </section>
+
+    <section id="security" class="section">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">Security</p>
+          <h2>What your server sees, and what it never does.</h2>
+        </header>
+        <div class="split">
+          <div class="ledger">
+            <div class="ledger-col">
+              <h3>Your server stores</h3>
+              <ul>
+                <li>Ciphertext, one row per item</li>
+                <li>A hash of your sign-in key</li>
+                <li>Your one-time-code seed, encrypted under a server key</li>
+                <li>How many items each collection holds, their rough sizes and timestamps</li>
+              </ul>
+            </div>
+            <div class="ledger-col never">
+              <h3>It never sees</h3>
+              <ul>
+                <li>Your master password or Secret Key</li>
+                <li>Any key that opens an item</li>
+                <li>Titles, websites, usernames or notes</li>
+                <li>What any item contains</li>
+              </ul>
+            </div>
+          </div>
+          <ul class="facts">
+            <li><strong>A stolen database</strong> gives an attacker ciphertext. Without the Secret Key they can't begin to guess the master password.</li>
+            <li><strong>A compromised server</strong> could serve a tampered web app and catch your master password the next time you sign in on the web. That's true of every web-based vault. The extension and the Apple apps don't load code from the server, and they notice replayed or rolled-back data.</li>
+            <li><strong>Nobody can reset your master password.</strong> There is no server-side recovery. Your Emergency Kit is the recovery plan.</li>
+          </ul>
+        </div>
+        <aside class="callout">
+          <svg class="ico-lg"><use href="#i-shield"/></svg>
+          <div>
+            <h3>Early, with no independent audit yet</h3>
+            <p>Relocker is a personal project. Internal security reviews have been completed, but it has not had an independent third-party audit yet. Read the design and threat model on GitHub, and please don't trust it with passwords you can't afford to lose until an external assessment is complete.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="faq" class="section section-tint">
+      <div class="wrap narrow">
+        <header class="section-head">
+          <p class="eyebrow">Questions</p>
+          <h2>Good to know.</h2>
+        </header>
+        <div class="faq">
+          <details>
+            <summary>What happens if I forget my master password?</summary>
+            <p>The vault can't be opened. Nothing on the server can decrypt it, by design. Write the master password on your printed Emergency Kit, or keep it somewhere equally safe.</p>
+          </details>
+          <details>
+            <summary>What if I lose my phone?</summary>
+            <p>Replace the lost authenticator first, with your master password, your Secret Key and control of your server. Then revoke the phone on the web app's Devices page. Keep your host account's password and second factor somewhere you can reach without Relocker and without the phone.</p>
+          </details>
+          <details>
+            <summary>Why is Relocker OTP a separate app?</summary>
+            <p>The code that guards your vault can't be kept in the vault: you would need the vault open to sign in to it. Keeping it out of the Relocker app as well means a compromised Relocker app gets only your logins and passkeys. Any authenticator app works in its place.</p>
+          </details>
+          <details>
+            <summary>Can a family or team share a vault?</summary>
+            <p>No. Relocker is built for one person. It has no sharing, roles or organisations.</p>
+          </details>
+          <details>
+            <summary>Do I have to use Cloudflare?</summary>
+            <p>Today, yes. The server runs in your own Cloudflare account: there's no machine to patch, and the free plan covers a personal vault. It stores encrypted vault items plus sign-in and device data. A separate server for your own machine is in development, with no release date yet.</p>
+          </details>
+          <details>
+            <summary>Are the apps in the App Store or the Chrome Web Store?</summary>
+            <p>No. You build the extension and the Apple apps from source. A build installed from Xcode with a paid Apple developer account has to be reinstalled once a year. Relocker and Relocker OTP installed together expire on the same day, which stops both AutoFill and your sign-in code—install fresh builds before that date.</p>
+          </details>
+          <details>
+            <summary>Can I move my passwords out again?</summary>
+            <p>Yes, except passkeys. The web app exports what it can read as JSON, or logins as CSV, unencrypted. Passkeys have to be made again at each site. For a copy to come back to, it also makes an encrypted backup.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap cta-row">
+        <img class="app-icon" src="/assets/relocker.svg" alt="" width="72" height="72">
+        <div>
+          <h2>Your passwords, on your server.</h2>
+          <p>Open source on GitHub under the MIT license.</p>
+        </div>
+        <a class="btn btn-light" href="https://github.com/peterholko/relocker"><svg class="ico"><use href="#i-github"/></svg>GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <a class="brand" href="/"><img src="/assets/relocker.svg" alt="" width="24" height="24"><span>Relocker</span></a>
+      <p>A personal project by Peter Holko · MIT License</p>
+      <nav aria-label="Footer">
+        <a href="#how">How it works</a>
+        <a href="#security">Security</a>
+        <a href="https://github.com/peterholko/relocker">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

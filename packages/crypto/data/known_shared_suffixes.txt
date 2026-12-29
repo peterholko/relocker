@@ -1,0 +1,4 @@
+# Hosting providers omitted from the PSL PRIVATE section as of 2026-12-03.
+# Keep this small supplement until their domains appear in the official list.
+glitch.me
+neocities.org

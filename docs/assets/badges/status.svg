@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="20" role="img" aria-label="status: early, unaudited">
+  <title>status: early, unaudited</title>
+  <rect width="50" height="20" fill="#555"/>
+  <rect x="50" width="114" height="20" fill="#d29922"/>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+    <text x="25" y="14">status</text>
+    <text x="107" y="14">early, unaudited</text>
+  </g>
+</svg>

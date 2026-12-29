@@ -1,0 +1,97 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "relocker-dev",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Daily housekeeping so audit rows past 90 days and expired sessions/codes are removed even
+  // when nobody signs in through the web app.
+  "triggers": {
+    "crons": ["17 3 * * *"]
+  },
+  // Request bodies and query strings must never reach logs. Invocation logs
+  // record request URLs, so they stay off; only explicit error codes are logged.
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    }
+  },
+  // The web app. Every request runs the Worker first, so the CSP and other
+  // security headers cover the HTML too; the Worker hands non-API paths to
+  // ASSETS, which falls back to index.html for app routes.
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  // Secrets: SERVER_KEY_B64 always; SETUP_TOKEN and RECOVERY_TOKEN only while
+  // needed (docs/design.md). There is deliberately no "secrets" block: it
+  // binds only the secrets it lists, which would silently drop the optional ones.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "relocker",
+      // Local development only, so a command without --env production can't reach
+      // the production database. The real ID is under env.production below.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "APP_ENV": "development",
+    "APP_ORIGIN": "http://localhost:8787",
+    "CHROME_EXTENSION_IDS": "",
+    "APPLE_APP_IDS": "",
+    // Linking an iPhone by scanning a QR code from the Devices page: "on", "no-secret-key"
+    // (the code never carries the Secret Key) or "off". Anything else counts as "off".
+    "SCAN_LINKING": "on",
+    // The optional Mac service (SSH keys and agent leases, docs/ssh-and-agent-credentials.md):
+    // "on" lets it link to this server. Anything else means it can't.
+    "MAC_SERVICE": "off"
+  },
+  // Production. These are placeholders: put your own domain, D1 database ID and app IDs in
+  // wrangler.local.jsonc, a copy of this file that git ignores. "npm run deploy" and the other
+  // production scripts use that copy when it exists (scripts/wrangler.mjs).
+  "env": {
+    "production": {
+      "name": "relocker",
+      "triggers": {
+        "crons": ["17 3 * * *"]
+      },
+      "assets": {
+        "directory": "../web/dist",
+        "binding": "ASSETS",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": true
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "relocker",
+          // From "npx wrangler d1 create relocker".
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "routes": [
+        {
+          "pattern": "vault.example.com",
+          "custom_domain": true
+        }
+      ],
+      "vars": {
+        "APP_ENV": "production",
+        "APP_ORIGIN": "https://vault.example.com",
+        // The Chrome extension's ID, and the Apple apps as TEAMID.bundle.id, comma-separated.
+        "CHROME_EXTENSION_IDS": "",
+        "APPLE_APP_IDS": "",
+        "SCAN_LINKING": "on",
+        "MAC_SERVICE": "off"
+      }
+    }
+  }
+}

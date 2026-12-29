@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1112" height="608" viewBox="0 0 1112 608" role="img" aria-labelledby="title desc">
+  <title id="title">Relocker SSH key storage in Full mode (proposed design)</title>
+  <desc id="desc">In the proposed Full mode, the Relocker Mac Service, signed with your Developer ID, looks up SSH keys by tag in its team’s Data Protection Keychain access group. With your approval it unlocks the agent collection key to derive the application password for agent keys. The Secure Enclave holds the P-384 private keys and signs by reference. Each personal signature requires approval. For agent requests, the service checks that the lease names the pinned host for SSH or a repository for Git signing. SSH and Git receive signatures over signing.sock.</desc>
+  <defs>
+    <linearGradient id="background" x2=".88" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#0a192b"/>
+      <stop offset="1" stop-color="#102d45"/>
+    </linearGradient>
+    <marker id="blue-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#91caff"/>
+    </marker>
+    <marker id="mint-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#75e1c2"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #eff6fc; }
+      .kicker { font-size: 15px; font-weight: 650; letter-spacing: 2px; fill: #a8c1d6; }
+      .title { font-size: 46px; font-weight: 700; letter-spacing: -1.5px; }
+      .heading { font-size: 26px; font-weight: 650; letter-spacing: -.6px; }
+      .role { font-size: 21px; font-weight: 650; }
+      .body { font-size: 18px; fill: #ccdae6; }
+      .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+      .detail { font-size: 16px; font-weight: 500; }
+      .label { font-size: 17px; font-weight: 600; }
+      .blue { fill: #a2d3ff; }
+      .mint { fill: #8ce9cf; }
+      .blue-line, .mint-line { fill: none; stroke-width: 2.4; stroke-linecap: round; }
+      .blue-line { stroke: #91caff; marker-end: url(#blue-arrow); }
+      .mint-line { stroke: #75e1c2; marker-end: url(#mint-arrow); }
+      .icon { fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect width="1112" height="608" rx="24" fill="url(#background)"/>
+  <text class="kicker" x="40" y="37">RELOCKER MAC SERVICE  /  PROPOSED DESIGN</text>
+  <text class="title" x="40" y="88">SSH key storage in Full mode</text>
+
+  <!-- Keychain items in the signed app's access group. -->
+  <g id="keychain">
+    <rect x="40" y="118" width="500" height="270" rx="18" fill="#112b43" stroke="#477092" stroke-width="1.5"/>
+    <g class="icon" stroke="#a2d3ff" transform="translate(66 138)">
+      <path d="M7 13V9a7 7 0 0 1 14 0v4"/>
+      <rect x="3" y="13" width="22" height="15" rx="3"/>
+      <path d="M14 19v4"/>
+    </g>
+    <text class="heading" x="106" y="162">macOS Keychain</text>
+    <path d="M65 179H515" stroke="#375971"/>
+
+    <text class="body blue" x="65" y="211">Your developer team’s access group</text>
+
+    <text class="role" x="65" y="253">SSH key references</text>
+    <text class="body" x="65" y="281">macOS checks the app’s signature and entitlement.</text>
+    <path d="M65 303h450" stroke="#375971"/>
+    <text class="role" x="65" y="333">Agent collection key</text>
+    <text class="body" x="65" y="361">Unlock with your Mac password or Apple Watch.</text>
+  </g>
+
+  <!-- The private keys are created and used on this Mac's hardware. -->
+  <g id="enclave">
+    <rect x="572" y="118" width="500" height="270" rx="18" fill="#0e333a" stroke="#509888" stroke-width="1.5"/>
+    <g class="icon" stroke="#8ce9cf" transform="translate(596 137)">
+      <rect x="5" y="5" width="20" height="20" rx="3"/>
+      <rect x="10" y="10" width="10" height="10" rx="1"/>
+      <path d="M10 1v4m10-4v4M10 25v4m10-4v4M1 10h4m-4 10h4m20-10h4m-4 10h4"/>
+    </g>
+    <text class="heading" x="639" y="162">Secure Enclave</text>
+    <path d="M597 179h450" stroke="#326058"/>
+    <text class="body mint" x="597" y="211">Non-exportable ECDSA P-384 private keys</text>
+
+    <text class="role" x="597" y="253">Personal</text>
+    <text class="body" x="784" y="253">SSH and Git. Approve each use.</text>
+    <path d="M597 275h450" stroke="#2b504e"/>
+    <text class="role" x="597" y="307">Agent SSH</text>
+    <text class="body" x="784" y="307">Lease must name the pinned host.</text>
+    <path d="M597 329h450" stroke="#2b504e"/>
+    <text class="role" x="597" y="361">Agent Git signing</text>
+    <text class="body" x="784" y="361">Lease must name a repository.</text>
+  </g>
+
+  <!-- Keychain supplies the reference. The Secure Enclave signs. -->
+  <path class="blue-line" d="M472 389v75"/>
+  <text class="label blue" x="454" y="433" text-anchor="end">Key reference</text>
+  <path class="mint-line" d="M676 464v-75"/>
+  <text class="label mint" x="692" y="433">Sign by reference</text>
+  <path class="mint-line" d="M924 389v75"/>
+  <text class="label mint" x="940" y="433">Signature</text>
+
+  <g id="clients">
+    <rect x="40" y="466" width="211" height="109" rx="16" fill="#11273b" stroke="#486780" stroke-width="1.5"/>
+    <text class="heading" x="63" y="503">SSH and Git</text>
+    <text class="body" x="63" y="533">Public login keys</text>
+    <text class="mono detail blue" x="63" y="557">service/keys/*.pub</text>
+  </g>
+  <path class="blue-line" d="M252 505H416"/>
+  <text class="label blue" x="334" y="492" text-anchor="middle">Request</text>
+  <path class="mint-line" d="M416 556H252"/>
+  <text class="label mint" x="334" y="543" text-anchor="middle">Signature</text>
+
+  <g id="service">
+    <rect x="418" y="466" width="654" height="109" rx="16" fill="#15334a" stroke="#5d839c" stroke-width="1.5"/>
+    <text class="heading" x="442" y="503">Relocker Mac Service</text>
+    <text class="mono detail blue" x="1047" y="501" text-anchor="end">signing.sock</text>
+    <text class="body" x="442" y="533">System-wide install owned by root.</text>
+    <text class="body" x="442" y="557">Runs as you and checks signing rules and leases.</text>
+  </g>
+</svg>

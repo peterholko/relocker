@@ -1,0 +1,26 @@
+// Settings every Relocker Apple target shares. A self-hosted build changes
+// these; personal ones (your team) go in Local.xcconfig, which git ignores.
+
+// The bundle ID prefix. The apps are PREFIX (iPhone) and PREFIX.mac, their
+// AutoFill extensions PREFIX.autofill and PREFIX.mac.autofill, and the
+// separate Relocker OTP app PREFIX.authenticator.
+RELOCKER_BUNDLE_PREFIX = dev.relocker
+
+// The Relocker server. Set your own in Local.xcconfig. `//` starts a comment in xcconfig, hence `/$()/`.
+RELOCKER_DOMAIN = vault.example.com
+RELOCKER_ORIGIN = https:/$()/$(RELOCKER_DOMAIN)
+
+// Shared by each app and its AutoFill extension. On the Mac the group begins with
+// the team ID: macOS lets a team-signed app use such a group with no profile, while
+// a `group.` one must be in the profile, and Xcode's profiles for the Mac App IDs
+// leave it out, so the sandbox refuses its folder ("Operation not permitted").
+// DEVELOPMENT_TEAM, not $(TeamIdentifierPrefix): that is filled in only while signing,
+// and the Info.plist copy of the group must match the entitlement.
+RELOCKER_APP_GROUP = group.$(RELOCKER_BUNDLE_PREFIX)
+RELOCKER_APP_GROUP[sdk=macosx*] = $(DEVELOPMENT_TEAM).$(RELOCKER_BUNDLE_PREFIX)
+RELOCKER_KEYCHAIN_GROUP = $(AppIdentifierPrefix)$(RELOCKER_BUNDLE_PREFIX).shared
+
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Automatic
+
+#include? "Local.xcconfig"

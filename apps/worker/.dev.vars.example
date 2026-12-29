@@ -1,0 +1,5 @@
+# Copy to .dev.vars (gitignored). Never reuse these values in production.
+# 32 random bytes, standard base64:
+SERVER_KEY_B64=
+# Only while setting up a local vault:
+SETUP_TOKEN=

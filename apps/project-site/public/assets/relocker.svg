@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" role="img" aria-labelledby="title">
+  <title id="title">Relocker</title>
+  <defs>
+    <linearGradient id="tile" x2="100%" y2="100%">
+      <stop stop-color="#1849f0"/>
+      <stop offset=".24" stop-color="#1163f6"/>
+      <stop offset=".5" stop-color="#0482ef"/>
+      <stop offset=".75" stop-color="#019dd8"/>
+      <stop offset=".9" stop-color="#01b2af"/>
+      <stop offset="1" stop-color="#00b99b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1254" height="1254" rx="265" fill="url(#tile)"/>
+  <path fill="white" fill-rule="evenodd"
+        d="M599 337H656L692 294L763 320L767 374Q790 390 811 408L867 397L915 462
+           L880 510Q889 535 896 561L954 583V668L896 690Q890 714 879 737L915 788
+           L867 852L808 838Q789 855 767 869L763 923L692 950L656 908H599L563 950
+           L492 923L489 869Q467 854 450 838L386 851L340 788L375 737Q366 714 360 691
+           L302 668V583L359 562Q365 535 374 509L340 462L385 397L442 408
+           Q463 389 489 373L492 320L563 294Z
+           M582 624C559 608 545 584 545 557C545 511 582 474 628 474
+           C674 474 711 511 711 557C711 585 697 609 673 624
+           L708 757Q710 773 695 773H561Q546 773 548 757Z"/>
+</svg>

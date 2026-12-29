@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Project guide — Relocker</title>
+  <meta name="description" content="A guide to Relocker’s web, Chrome, and Apple clients, encryption model, hosting, and recovery.">
+  <link rel="canonical" href="https://relocker.example.com/guide/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Relocker">
+  <meta property="og:title" content="Project guide — Relocker">
+  <meta property="og:description" content="A guide to Relocker’s web, Chrome, and Apple clients, encryption model, hosting, and recovery.">
+  <meta property="og:url" content="https://relocker.example.com/guide/">
+  <meta property="og:image" content="https://relocker.example.com/assets/share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Relocker, a self-hosted password manager, with a white gear and keyhole on a blue-to-teal tile.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="preload" href="/assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a><header class="topbar">
+  <div class="shell topbar-inner">
+    <a class="brand" href="/" aria-label="Relocker home"><img src="/assets/relocker.svg" alt="" width="38" height="38"><span>Relocker</span></a>
+    <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav" hidden><svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#menu"></use></svg></button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
+      <a href="/#vault">The vault</a><a href="/#security">Security</a><a href="/#hosting">Hosting</a>
+      <a class="guide-link" href="/guide/" aria-current="page"><svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#book-open"></use></svg> Project guide</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="guide-main">
+  <header class="guide-mast"><div class="shell"><h1>Project <em>guide.</em></h1><p>How to use the clients, what the server can see, and what it takes to host a personal vault.</p></div></header>
+  <div class="shell guide-layout">
+    <nav class="guide-toc" aria-label="Guide contents"><strong>In this guide</strong><a href="#clients">Vault clients</a><a href="#security">Security model</a><a href="#hosting">Host your vault</a><a href="#recovery">Backups &amp; recovery</a><a href="#status">Project status</a></nav>
+    <div class="guide-prose">
+      <section id="clients"><h2>Vault clients</h2><p>One vault can serve several devices. Each new device needs approval and a fresh authenticator code. You can revoke a linked device from the web app.</p>
+        <h3 id="web"><svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#globe"></use></svg> Web vault</h3><p>The web app manages all five item types, generates passwords, and keeps an activity log of sign-ins, device approvals, exports, and item changes. Use it to manage devices and make backups.</p>
+        <figure class="guide-figure"><a href="/assets/web-vault.webp" aria-label="Open full-size screenshot of the Relocker web vault"><img src="/assets/web-vault.webp" width="1600" height="700" loading="lazy" alt="Relocker’s web app showing the list of logins and a selected GitHub entry with a hidden password and a one-time code."></a><figcaption>The web vault with example credentials. Select the image to see it at full size.</figcaption></figure>
+        <h3 id="chrome"><svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#panels-top-left"></use></svg> Chrome extension</h3><p>Click the extension on a saved site to fill its login and one-time code. The extension receives only the logins collection key. Once linked, you can unlock its local cache while your server is offline.</p>
+        <h3 id="iphone"><svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#smartphone"></use></svg> iPhone</h3><p>Scan a one-time QR code to link an iPhone. Face ID or Touch ID can unlock saved logins and passkeys for iOS AutoFill. The separate Relocker OTP app generates sign-in codes offline.</p>
+        <h3 id="mac"><svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#laptop"></use></svg> Mac</h3><p>Link the Mac app to the same vault to use passwords and passkeys through macOS AutoFill. The Apple apps receive the logins and passkeys collection keys. Other collections stay in the web vault.</p>
+      </section>
+      <section id="security"><h2>Security model</h2><p>Your master password and a random 32-byte Secret Key are combined on your device. Relocker derives separate keys for opening the vault and signing in. A fresh authenticator code completes web sign-in.</p>
+        <div class="guide-table-wrap"><table><caption>What each side can read</caption><thead><tr><th scope="col">Your unlocked device</th><th scope="col">Your server</th></tr></thead><tbody><tr><td>Titles, sites, usernames, and notes within the collections it can open</td><td>Collection names, item counts, timestamps, and approximate sizes</td></tr><tr><td>The contents of each item, decrypted with its own key</td><td>Encrypted item records, a hash of the sign-in key, and an encrypted authenticator seed</td></tr></tbody></table></div>
+        <p>Each item is sealed with AES-256-GCM. The item’s identifier and version are bound to its ciphertext. The TypeScript and Swift implementations check their output against the same test vectors.</p>
+        <h3>Where the protection ends</h3><p>A stolen database contains ciphertext. A compromised web server can deliver altered JavaScript that captures secrets when you next unlock the web vault. The extension and native apps run code installed on the device.</p>
+        <p><a href="/#security">Inspect both sides of an example record</a></p>
+      </section>
+      <section id="hosting"><h2>Host your vault</h2><p>The server runs in a Cloudflare account you own. A separate server for your own machine is in development. The source is <a href="https://github.com/peterholko/relocker">on GitHub</a>. These setup notes assume you have already cloned it.</p>
+        <h3 id="cloudflare"><svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#cloud"></use></svg> Cloudflare Workers and D1</h3><p>From a checkout with dependencies installed, copy the Worker configuration and create a D1 database in your Cloudflare account.</p>
+        <div class="code-box"><div class="code-bar"><span><svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#terminal"></use></svg> Cloudflare</span><button type="button" class="copy-code" data-copy-id="guide-cloudflare" aria-label="Copy Cloudflare commands"><svg class="icon " aria-hidden="true" focusable="false"><use href="/assets/icons.svg#copy"></use></svg><span>Copy</span></button></div><pre><code id="guide-cloudflare">cd apps/worker
+cp wrangler.jsonc wrangler.local.jsonc
+npx wrangler d1 create relocker</code></pre></div>
+        <ol><li>Set the database ID, custom domain, and <code>APP_ORIGIN</code> in the production environment of <code>wrangler.local.jsonc</code>.</li><li>From <code>apps/worker</code>, apply <code>npm run d1:migrate:production</code>. Set the production Worker secrets <code>SERVER_KEY_B64</code> and <code>SETUP_TOKEN</code> to freshly generated values. Configure any client IDs you plan to link.</li><li>Run <code>npm run build</code> from the project root, then <code>npm run deploy --workspace @relocker/worker</code>. Visit your vault domain with the setup token and print your Emergency Kit.</li></ol>
+      </section>
+      <section id="recovery"><h2>Backups &amp; recovery</h2><p>Print the Emergency Kit during setup. It contains your Secret Key and a space to record your master password. Keep it somewhere you can reach if you lose your devices. The server has no way to reset your master password.</p><p>From the web vault, export an encrypted backup, verify that it opens, and use it to restore onto an empty server. An unencrypted export is also available when you want to move your data elsewhere.</p></section>
+      <section id="status"><h2>Project status</h2><p>Relocker is an early personal project by Peter Holko. It has had no independent security audit. The Chrome extension and Apple apps are built from source and linked to your own server.</p><a class="button secondary" href="/#vault">Explore the sample vault</a></section>
+    </div>
+  </div>
+</main><div class="sr-only" role="status" aria-live="polite" id="feedback"></div>
+<footer class="footer"><div class="shell footer-inner"><div><a class="brand" href="/" aria-label="Relocker home"><img src="/assets/relocker.svg" alt="" width="38" height="38"><span>Relocker</span></a><p>A personal project by Peter Holko.</p></div><nav aria-label="Footer"><a href="/guide/">Project guide</a><a href="/guide/#security">Threat model</a><a href="/guide/#recovery">Recovery</a></nav></div></footer></body>
+</html>
