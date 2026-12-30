@@ -96,6 +96,9 @@ It runs in a Cloudflare account you own: a Worker for the server, a D1 database 
 
 Then open your domain, create the vault, and print your Emergency Kit. The [extension](apps/extension/README.md) and the [Apple apps](apps/apple/README.md) are built from source and pointed at your server.
 
+> **Coming soon — Relocker Rust + SQLite**<br>
+> Self-host on your own hardware without Cloudflare.
+
 ## Security
 
 | The server stores | The server never sees |
@@ -154,7 +157,7 @@ No. Relocker is built for one person. It has no sharing, roles or organisations.
 <details>
 <summary><strong>Do I have to use Cloudflare?</strong></summary>
 
-Today, yes. The server is a Worker with a D1 database in your own Cloudflare account, on a domain you own: there is no machine to patch, and the free plan covers a personal vault. It stores encrypted vault data, a sign-in verifier and an encrypted authenticator seed. A separate server for your own machine, written in Rust, is in development. It has no release date yet.
+Yes, for now. The current release uses Cloudflare Workers and D1. [Relocker Rust + SQLite](#host-your-own) will run without Cloudflare. No release date is set.
 
 An active host compromise can replace the web app and capture your master password when you next sign in through it.
 
@@ -182,7 +185,7 @@ For a copy to come back to, use the encrypted backup instead. [What each kind of
 
 - Fixing the optional Mac service's [known problems](SECURITY.md#known-problems-in-the-mac-service), then expanding and signing it ([`apps/service`](apps/service/README.md), experimental and disabled on servers unless `MAC_SERVICE=on`), designed in [docs/ssh-and-agent-credentials.md](docs/ssh-and-agent-credentials.md). Relocker works without it.
 - A signed, notarized Mac app.
-- A server for your own machine, written in Rust, as an alternative to Cloudflare.
+- [Relocker Rust + SQLite](#host-your-own) for self-hosting on your own hardware.
 
 ## Development
 

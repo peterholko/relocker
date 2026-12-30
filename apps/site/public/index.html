@@ -156,14 +156,21 @@
       </div>
     </section>
 
-    <section id="host" class="section section-tint">
-      <div class="wrap">
-        <header class="section-head">
-          <h2>Host Relocker on Cloudflare</h2>
-          <p>Relocker runs on one Worker and a D1 database. You’ll need a Cloudflare account, a domain in that account and Node.js on your computer.</p>
-        </header>
-        <a class="btn btn-primary" href="https://github.com/peterholko/relocker/blob/main/apps/worker/README.md#deploying">Deployment guide <svg class="ico"><use href="#i-arrow"/></svg></a>
-        <p class="note">After setup, print your Emergency Kit and keep it somewhere safe. There’s no password reset.</p>
+    <section id="host" class="section section-tint" aria-label="Self-hosting">
+      <div class="wrap hosting">
+        <div>
+          <header class="section-head">
+            <h2>Host Relocker on Cloudflare</h2>
+            <p>Relocker runs on one Worker and a D1 database. You’ll need a Cloudflare account, a domain in that account and Node.js on your computer.</p>
+          </header>
+          <a class="btn btn-primary" href="https://github.com/peterholko/relocker/blob/main/apps/worker/README.md#deploying">Deployment guide <svg class="ico"><use href="#i-arrow"/></svg></a>
+          <p class="note">After setup, print your Emergency Kit and keep it somewhere safe. There’s no password reset.</p>
+        </div>
+        <aside id="rust" class="upcoming" aria-labelledby="rust-title">
+          <span>Coming soon</span>
+          <h2 id="rust-title">Relocker Rust + SQLite</h2>
+          <p>Self-host on your own hardware without Cloudflare.</p>
+        </aside>
       </div>
     </section>
 
@@ -230,7 +237,7 @@
           </details>
           <details>
             <summary>Is Cloudflare required?</summary>
-            <p>Yes. Relocker currently requires Cloudflare Workers and D1.</p>
+            <p>Yes, for now. The current release uses Cloudflare Workers and D1. <a href="#rust">Relocker Rust + SQLite</a> will run without Cloudflare.</p>
           </details>
           <details>
             <summary>Are the apps in the app stores?</summary>
