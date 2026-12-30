@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'Liberation Sans', sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">How Relocker encrypts items and syncs them through Cloudflare Workers and D1</title>
+  <desc id="desc">Your device stretches your master password with PBKDF2 and combines it with your Secret Key using HKDF. The resulting root key yields separate sign-in and unlock keys. A Cloudflare Worker checks the sign-in key and a one-time code. The unlock key stays on your device and unwraps a collection key. Your device derives a key for each item and encrypts it with AES-256-GCM before sending the ciphertext to the Worker. The Worker stores encrypted items, wrapped collection keys, a hash of the sign-in key, an encrypted authenticator seed, and device and activity data in Cloudflare D1.</desc>
+  <!-- Same diagram as docs/assets/key-flow.svg. Presentation attributes keep the full-size view compatible with the site CSP. -->
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1400" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#081629"/>
+      <stop offset="1" stop-color="#103153"/>
+    </linearGradient>
+    <linearGradient id="device" x1="40" y1="136" x2="910" y2="840" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0f2b47"/>
+      <stop offset="1" stop-color="#0a2035"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#92adc3"/>
+    </marker>
+    <marker id="auth-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#70bdff"/>
+    </marker>
+    <marker id="vault-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#65dfbf"/>
+    </marker>
+  </defs>
+
+  <rect width="1400" height="900" rx="28" fill="url(#background)"/>
+  <text fill="#f1f7ff" font-size="35px" font-weight="700" letter-spacing="-.6px" x="40" y="59">Decryption keys stay on your device</text>
+  <text fill="#b9d0e3" font-size="21px" x="40" y="99">A Cloudflare Worker checks your sign-in and syncs encrypted items with your D1 database.</text>
+
+  <rect x="40" y="136" width="860" height="704" rx="22" fill="url(#device)" stroke="#315773" stroke-width="1.5"/>
+  <rect x="998" y="136" width="362" height="704" rx="22" fill="#10273f" stroke="#315773" stroke-width="1.5"/>
+  <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#98caff" transform="translate(70 162)">
+    <rect width="26" height="19" rx="3"/>
+    <path d="M13 19v6m-7 0h14"/>
+    <rect x="31" y="7" width="11" height="20" rx="2"/>
+  </g>
+  <text fill="#eaf5ff" font-size="24px" font-weight="700" x="128" y="184">On your device</text>
+  <path fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#ffad63" d="M1027 187a8 8 0 0 1 0-16 12 12 0 0 1 23 3 6.5 6.5 0 0 1 0 13Z"/>
+  <text fill="#eaf5ff" font-size="24px" font-weight="700" x="1071" y="184">Server on Cloudflare</text>
+  <path d="M70 214H880 M1018 214H1332" fill="none" stroke="#315773" stroke-width="1.5"/>
+
+  <!-- The password and Secret Key feed the root key on the device. -->
+  <rect fill="#173753" stroke="#547690" stroke-width="1.5" x="70" y="244" width="216" height="100" rx="14"/>
+  <text fill="#f1f7ff" font-size="22px" font-weight="650" x="90" y="286" textLength="176" lengthAdjust="spacingAndGlyphs">Master password</text>
+  <text fill="#bfd4e5" font-size="18px" x="90" y="318">What you remember</text>
+
+  <rect fill="#173753" stroke="#547690" stroke-width="1.5" x="367" y="244" width="216" height="100" rx="14"/>
+  <text fill="#f1f7ff" font-size="22px" font-weight="650" x="387" y="275">PBKDF2</text>
+  <text fill="#bfd4e5" font-size="18px" x="387" y="302">HMAC-SHA256</text>
+  <text fill="#bfd4e5" font-size="18px" x="387" y="326">1,000,000 rounds</text>
+
+  <rect fill="#173753" stroke="#547690" stroke-width="1.5" x="70" y="372" width="216" height="100" rx="14"/>
+  <text fill="#f1f7ff" font-size="22px" font-weight="650" x="90" y="414">Secret Key</text>
+  <text fill="#bfd4e5" font-size="18px" x="90" y="446">32 random bytes</text>
+
+  <rect x="664" y="302" width="216" height="112" rx="14" fill="#1a3b58" stroke="#7699b2" stroke-width="1.7"/>
+  <text fill="#f1f7ff" font-size="22px" font-weight="650" x="684" y="337">Root key</text>
+  <text fill="#bfd4e5" font-size="18px" x="684" y="366">HKDF-SHA256</text>
+  <text fill="#bfd4e5" font-size="18px" x="684" y="393">Uses both inputs</text>
+  <path fill="none" stroke="#92adc3" stroke-width="2.5" marker-end="url(#arrow)" d="M286 294H365"/>
+  <path fill="none" stroke="#92adc3" stroke-width="2.5" marker-end="url(#arrow)" d="M583 294H609Q624 294 624 309V320Q624 335 639 335H662"/>
+  <path fill="none" stroke="#92adc3" stroke-width="2.5" marker-end="url(#arrow)" d="M286 422H609Q624 422 624 407V396Q624 381 639 381H662"/>
+
+  <!-- Separate HKDF outputs for signing in and unlocking the vault. -->
+  <path d="M772 414V512" stroke="#92adc3" stroke-width="2.5"/>
+  <path fill="none" stroke="#70bdff" stroke-width="3" marker-end="url(#auth-arrow)" d="M772 512V558"/>
+  <path fill="none" stroke="#65dfbf" stroke-width="3" marker-end="url(#vault-arrow)" d="M772 512H194Q178 512 178 528V558"/>
+  <circle cx="772" cy="512" r="5" fill="#92adc3"/>
+
+  <rect fill="#123a5d" stroke="#70bdff" stroke-width="1.8" x="664" y="560" width="216" height="100" rx="14"/>
+  <text fill="#f1f7ff" font-size="22px" font-weight="650" x="684" y="602">Sign-in key</text>
+  <text fill="#bfd4e5" font-size="18px" x="684" y="634">HKDF label “auth”</text>
+
+  <rect fill="#103c41" stroke="#65dfbf" stroke-width="1.8" x="70" y="560" width="216" height="100" rx="14"/>
+  <text fill="#f1f7ff" font-size="22px" font-weight="650" x="90" y="602">Unlock key</text>
+  <text fill="#bfd4e5" font-size="18px" x="90" y="634">HKDF label “muk”</text>
+
+  <rect fill="#103c41" stroke="#65dfbf" stroke-width="1.8" x="70" y="712" width="216" height="100" rx="14"/>
+  <text fill="#f1f7ff" font-size="22px" font-weight="650" x="90" y="754">Collection key</text>
+  <text fill="#bfd4e5" font-size="18px" x="90" y="786">Randomly generated</text>
+  <path fill="none" stroke="#65dfbf" stroke-width="3" marker-end="url(#vault-arrow)" d="M178 660V710"/>
+  <text fill="#d5e7f5" font-size="17px" font-weight="600" x="193" y="691">unwraps</text>
+
+  <rect fill="#103c41" stroke="#65dfbf" stroke-width="1.8" x="367" y="712" width="216" height="100" rx="14"/>
+  <text fill="#f1f7ff" font-size="22px" font-weight="650" x="387" y="754">Item key</text>
+  <text fill="#bfd4e5" font-size="18px" x="387" y="786">One per item</text>
+  <path fill="none" stroke="#65dfbf" stroke-width="3" marker-end="url(#vault-arrow)" d="M286 762H365"/>
+  <text fill="#d5e7f5" font-size="17px" font-weight="600" x="326" y="746" text-anchor="middle">HKDF</text>
+
+  <rect fill="#103c41" stroke="#65dfbf" stroke-width="1.8" x="664" y="712" width="216" height="100" rx="14"/>
+  <text fill="#f1f7ff" font-size="22px" font-weight="650" x="684" y="754">AES-256-GCM</text>
+  <text fill="#bfd4e5" font-size="18px" x="684" y="786">Encrypt item locally</text>
+  <path fill="none" stroke="#65dfbf" stroke-width="3" marker-end="url(#vault-arrow)" d="M583 762H662"/>
+
+  <!-- Only the Worker talks to D1, through its DB binding. -->
+  <rect fill="#173753" stroke="#547690" stroke-width="1.5" x="1018" y="244" width="314" height="212" rx="14"/>
+  <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#ffad63" transform="translate(1054 279)">
+    <ellipse rx="13" ry="5" cy="-8"/>
+    <path d="M-13-8V8a13 5 0 0 0 26 0V-8M-13 0a13 5 0 0 0 26 0"/>
+  </g>
+  <text fill="#f1f7ff" font-size="22px" font-weight="650" x="1082" y="287">Cloudflare D1</text>
+  <text fill="#bfd4e5" font-size="18px" x="1040" y="323">Encrypted items</text>
+  <text fill="#bfd4e5" font-size="18px" x="1040" y="351">Wrapped collection keys</text>
+  <text fill="#bfd4e5" font-size="18px" x="1040" y="379">Sign-in key hash (SHA-256)</text>
+  <text fill="#bfd4e5" font-size="18px" x="1040" y="407">Encrypted authenticator seed</text>
+  <text fill="#bfd4e5" font-size="18px" x="1040" y="435">Device and activity data</text>
+  <path fill="none" stroke="#92adc3" stroke-width="2.5" marker-end="url(#arrow)" marker-start="url(#arrow)" d="M1175 458V522"/>
+  <text fill="#d5e7f5" font-size="17px" font-weight="600" x="1190" y="496">D1 binding</text>
+
+  <rect fill="#173753" stroke="#547690" stroke-width="1.5" x="1018" y="524" width="314" height="288" rx="14"/>
+  <path fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#ffad63" d="M1046 547l-8 8 8 8m16-16 8 8-8 8m-5-19-6 22"/>
+  <text fill="#f1f7ff" font-size="22px" font-weight="650" x="1082" y="562">Cloudflare Workers</text>
+  <path d="M1019 580H1331V686H1019Z" fill="#123a5d"/>
+  <path d="M1019 686H1331V798Q1331 811 1318 811H1032Q1019 811 1019 798Z" fill="#103c41"/>
+  <text x="1040" y="614" fill="#8eccff" font-size="21" font-weight="650">Sign-in</text>
+  <text fill="#bfd4e5" font-size="18px" x="1040" y="642">Checks the sign-in key and</text>
+  <text fill="#bfd4e5" font-size="18px" x="1040" y="667">one-time code</text>
+  <text x="1040" y="730" fill="#78edcd" font-size="21" font-weight="650">Vault sync</text>
+  <text fill="#bfd4e5" font-size="18px" x="1040" y="759">Sends and receives encrypted</text>
+  <text fill="#bfd4e5" font-size="18px" x="1040" y="784">items and wrapped keys</text>
+
+  <!-- Both HTTPS requests go to the same Worker. -->
+  <path fill="none" stroke="#70bdff" stroke-width="3" marker-end="url(#auth-arrow)" d="M880 610H1016"/>
+  <text fill="#d5e7f5" font-size="17px" font-weight="600" x="949" y="593" text-anchor="middle" textLength="80" lengthAdjust="spacingAndGlyphs">key + OTP</text>
+  <path fill="none" stroke="#65dfbf" stroke-width="3" marker-end="url(#vault-arrow)" d="M880 762H1016"/>
+  <text fill="#d5e7f5" font-size="17px" font-weight="600" x="949" y="745" text-anchor="middle" textLength="80" lengthAdjust="spacingAndGlyphs">ciphertext</text>
+
+  <text fill="#c6dfed" font-size="18px" x="40" y="879">Relocker sends requests over HTTPS. Your master password, Secret Key and unwrapped vault keys stay on your device.</text>
+</svg>

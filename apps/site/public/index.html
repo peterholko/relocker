@@ -122,34 +122,20 @@
       <div class="wrap">
         <header class="section-head">
           <p class="eyebrow">How it works</p>
-          <h2>Keys are made on your devices, and stay there.</h2>
+          <h2>Items are encrypted before they sync.</h2>
           <p>Your item keys come from your master password and a Secret Key that never leave your devices. A copy of the database cannot open an item. A compromised host could change the web app and capture secrets when you next use it.</p>
         </header>
 
-        <div class="flow" role="img" aria-label="The master password, stretched with PBKDF2, and the Secret Key are combined with HKDF into two keys. The unlock key stays on your device and opens your items. The server stores item ciphertext and a hash of the sign-in key, along with other sign-in and device data.">
-          <div class="flow-col">
-            <span class="chip">Master password</span>
-            <span class="op">PBKDF2-SHA256 · 1,000,000 rounds</span>
-            <span class="chip">Secret Key · 32 random bytes</span>
-          </div>
-          <div class="flow-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg><span>HKDF-SHA256</span></div>
-          <div class="flow-col">
-            <span class="chip chip-key">Unlock key</span>
-            <span class="op">opens a key per collection, then per item</span>
-            <span class="chip chip-key">Sign-in key</span>
-          </div>
-          <div class="flow-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"/></svg><span>over HTTPS</span></div>
-          <div class="flow-col flow-server">
-            <span class="flow-title">Your server</span>
-            <span class="chip chip-dim">A hash of the sign-in key</span>
-            <span class="chip chip-dim">Items as AES-256-GCM ciphertext</span>
-          </div>
-        </div>
+        <a class="key-flow" href="/assets/key-flow.svg">
+          <img src="/assets/key-flow.svg" width="1400" height="900" loading="lazy"
+               alt="The unlock key stays on your device. A Cloudflare Worker checks your sign-in key and one-time code, then syncs encrypted items with Cloudflare D1.">
+          <span>View full-size diagram <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </a>
 
         <ol class="steps">
-          <li><h3>On your device</h3><p>The master password is stretched with PBKDF2 and combined with the Secret Key. That gives two unrelated keys: one unlocks the vault, the other signs you in.</p></li>
-          <li><h3>On your server</h3><p>The server stores item ciphertext, a hash of the sign-in key, an authenticator seed encrypted under a server-held key, and device and activity metadata. It checks your sign-in and hands back ciphertext.</p></li>
-          <li><h3>Back on your device</h3><p>The unlock key opens a key for each collection, and each item is sealed under its own key. Its ID and version are bound into the encryption, so one item can't be passed off as another, or as an older version.</p></li>
+          <li><h3>On your device</h3><p>Relocker stretches your master password with PBKDF2 and combines it with your Secret Key using HKDF. It derives two separate keys. One unlocks the vault and the other signs you in.</p></li>
+          <li><h3>On Cloudflare</h3><p>A Worker checks your sign-in key and one-time code, then returns encrypted items and wrapped collection keys from D1. D1 also stores a hash of the sign-in key, an authenticator seed encrypted with the Worker's key, and device and activity metadata.</p></li>
+          <li><h3>Back on your device</h3><p>The unlock key opens a key for each collection, and each item is sealed under its own key with AES-256-GCM. Its ID and version are bound into the encryption, so one item can't be passed off as another, or as an older version.</p></li>
         </ol>
       </div>
     </section>
