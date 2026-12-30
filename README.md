@@ -46,11 +46,11 @@ It comes with a web app, a Chrome extension, iPhone and Mac apps with AutoFill, 
 
 ## How it works
 
-![Relocker key flow: credentials derive separate sign-in and unlock keys on your device; items are encrypted before reaching your server.](docs/assets/key-flow.svg)
+![Your device derives separate sign-in and unlock keys. The server runs on Cloudflare Workers, checks the sign-in key and one-time code, and syncs encrypted items with Cloudflare D1. The unlock key stays on your device.](docs/assets/key-flow.svg)
 
-1. **On your device:** the master password is stretched with PBKDF2 and combined with the Secret Key. That gives two unrelated keys: one unlocks the vault, the other signs you in.
-2. **On the server:** the server stores encrypted items, a hash of the sign-in key, an authenticator seed encrypted under a server-held key, and device and activity metadata. It checks your sign-in, then hands back ciphertext.
-3. **Back on your device:** the unlock key opens a key for each collection, and each item is sealed under its own key with AES-256-GCM. The item's ID and version are bound into the encryption, so one item's ciphertext can't be passed off as another's, or as a different version.
+1. **On your device**, Relocker stretches your master password with PBKDF2 and combines it with your Secret Key using HKDF. It derives two separate keys. One unlocks the vault and the other signs you in.
+2. **On Cloudflare**, a Worker checks your sign-in key and one-time code, then returns encrypted items and wrapped collection keys from D1. D1 also stores a hash of the sign-in key, an authenticator seed encrypted with the Worker's key, and device and activity metadata.
+3. **Back on your device**, the unlock key opens a key for each collection, and each item is sealed under its own key with AES-256-GCM. The item's ID and version are bound into the encryption, so one item's ciphertext can't be passed off as another's, or as a different version.
 
 The full design, including every format and label, is in [docs/design.md](docs/design.md).
 

@@ -1,126 +1,144 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-labelledby="title desc">
-  <title id="title">How Relocker derives keys and encrypts items</title>
-  <desc id="desc">On the device, the master password is stretched with PBKDF2 and combined with the Secret Key using HKDF. Separate sign-in and unlock keys result. The sign-in key and OTP go to the server for verification. The unlock key unwraps a random collection key, which derives an item key. AES-256-GCM encrypts the item on the device. The server stores the encrypted items and wrapped collection keys, and also a hash of the sign-in key, an encrypted authenticator seed, and details of devices and activity.</desc>
+  <title id="title">How Relocker encrypts items and syncs them through Cloudflare Workers and D1</title>
+  <desc id="desc">Your device stretches your master password with PBKDF2 and combines it with your Secret Key using HKDF. The resulting root key yields separate sign-in and unlock keys. A Cloudflare Worker checks the sign-in key and a one-time code. The unlock key stays on your device and unwraps a collection key. Your device derives a key for each item and encrypts it with AES-256-GCM before sending the ciphertext to the Worker. The Worker stores encrypted items, wrapped collection keys, a hash of the sign-in key, an encrypted authenticator seed, and device and activity data in Cloudflare D1.</desc>
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="1400" y2="900" gradientUnits="userSpaceOnUse">
       <stop stop-color="#081629"/>
       <stop offset="1" stop-color="#103153"/>
     </linearGradient>
-    <linearGradient id="device" x1="48" y1="146" x2="973" y2="846" gradientUnits="userSpaceOnUse">
+    <linearGradient id="device" x1="40" y1="136" x2="910" y2="840" gradientUnits="userSpaceOnUse">
       <stop stop-color="#0f2b47"/>
       <stop offset="1" stop-color="#0a2035"/>
     </linearGradient>
-    <filter id="shadow" x="-10%" y="-20%" width="120%" height="150%">
-      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#020b15" flood-opacity=".28"/>
-    </filter>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 10 5 0 10Z" fill="#92adc3"/>
     </marker>
-    <marker id="auth-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <marker id="auth-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 10 5 0 10Z" fill="#70bdff"/>
     </marker>
-    <marker id="vault-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <marker id="vault-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 10 5 0 10Z" fill="#65dfbf"/>
     </marker>
     <style>
-      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
-      .title { fill: #f1f7ff; font-size: 34px; font-weight: 700; letter-spacing: -.6px; }
-      .subtitle { fill: #aac4d9; font-size: 19px; }
-      .zone { fill: #eaf5ff; font-size: 22px; font-weight: 700; }
-      .zone-note { fill: #a9c4d9; font-size: 17px; }
-      .node-title { fill: #f1f7ff; font-size: 23px; font-weight: 650; }
-      .node-note { fill: #afc7d8; font-size: 17px; }
-      .edge-label { fill: #d5e7f5; font-size: 16px; font-weight: 600; }
-      .footer { fill: #c6dfed; font-size: 17px; }
-      .neutral-line { fill: none; stroke: #92adc3; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
-      .auth-line { fill: none; stroke: #70bdff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#auth-arrow); }
-      .vault-line { fill: none; stroke: #65dfbf; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#vault-arrow); }
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, "Liberation Sans", sans-serif; }
+      .title { fill: #f1f7ff; font-size: 35px; font-weight: 700; letter-spacing: -.6px; }
+      .subtitle { fill: #b9d0e3; font-size: 21px; }
+      .zone { fill: #eaf5ff; font-size: 24px; font-weight: 700; }
+      .node-title { fill: #f1f7ff; font-size: 22px; font-weight: 650; }
+      .node-note { fill: #bfd4e5; font-size: 18px; }
+      .edge-label { fill: #d5e7f5; font-size: 17px; font-weight: 600; }
+      .footer { fill: #c6dfed; font-size: 18px; }
+      .input { fill: #173753; stroke: #547690; stroke-width: 1.5; }
+      .auth { fill: #123a5d; stroke: #70bdff; stroke-width: 1.8; }
+      .vault { fill: #103c41; stroke: #65dfbf; stroke-width: 1.8; }
+      .neutral-line { fill: none; stroke: #92adc3; stroke-width: 2.5; marker-end: url(#arrow); }
+      .auth-line { fill: none; stroke: #70bdff; stroke-width: 3; marker-end: url(#auth-arrow); }
+      .vault-line { fill: none; stroke: #65dfbf; stroke-width: 3; marker-end: url(#vault-arrow); }
+      .icon { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
     </style>
   </defs>
 
   <rect width="1400" height="900" rx="28" fill="url(#background)"/>
-  <text class="title" x="50" y="65">Decryption keys stay on your device</text>
-  <text class="subtitle" x="50" y="105">Key derivation and item encryption happen locally.</text>
+  <text class="title" x="40" y="59">Decryption keys stay on your device</text>
+  <text class="subtitle" x="40" y="99">A Cloudflare Worker checks your sign-in and syncs encrypted items with your D1 database.</text>
 
-  <g filter="url(#shadow)">
-    <rect x="48" y="146" width="925" height="700" rx="22" fill="url(#device)" stroke="#315773" stroke-width="1.5"/>
-    <rect x="1003" y="146" width="349" height="700" rx="22" fill="#10273f" stroke="#315773" stroke-width="1.5"/>
+  <rect x="40" y="136" width="860" height="704" rx="22" fill="url(#device)" stroke="#315773" stroke-width="1.5"/>
+  <rect x="998" y="136" width="362" height="704" rx="22" fill="#10273f" stroke="#315773" stroke-width="1.5"/>
+  <g class="icon" stroke="#98caff" transform="translate(70 162)">
+    <rect width="26" height="19" rx="3"/>
+    <path d="M13 19v6m-7 0h14"/>
+    <rect x="31" y="7" width="11" height="20" rx="2"/>
   </g>
-  <text class="zone" x="82" y="190">On your devices</text>
-  <text class="zone-note" x="82" y="219">Derive keys, unlock collections, encrypt items</text>
-  <text class="zone" x="1037" y="190">On your server</text>
-  <text class="zone-note" x="1037" y="219">Verify sign-in and store data</text>
-  <path d="M82 237H939 M1037 237H1318" fill="none" stroke="#315773" stroke-width="1.5"/>
+  <text class="zone" x="128" y="184">On your device</text>
+  <path class="icon" stroke="#ffad63" d="M1027 187a8 8 0 0 1 0-16 12 12 0 0 1 23 3 6.5 6.5 0 0 1 0 13Z"/>
+  <text class="zone" x="1071" y="184">Server on Cloudflare</text>
+  <path d="M70 214H880 M1018 214H1332" fill="none" stroke="#315773" stroke-width="1.5"/>
 
-  <!-- Credentials and root key -->
-  <rect x="82" y="270" width="205" height="90" rx="14" fill="#173753" stroke="#547690" stroke-width="1.5"/>
-  <text class="node-title" x="104" y="308" style="font-size: 21px">Master password</text>
-  <text class="node-note" x="104" y="338">What you remember</text>
+  <!-- The password and Secret Key feed the root key on the device. -->
+  <rect class="input" x="70" y="244" width="216" height="100" rx="14"/>
+  <text class="node-title" x="90" y="286" textLength="176" lengthAdjust="spacingAndGlyphs">Master password</text>
+  <text class="node-note" x="90" y="318">What you remember</text>
 
-  <rect x="337" y="270" width="250" height="90" rx="14" fill="#173753" stroke="#547690" stroke-width="1.5"/>
-  <text class="node-title" x="359" y="303">PBKDF2</text>
-  <text class="node-note" x="359" y="328">HMAC-SHA256</text>
-  <text class="node-note" x="359" y="350">1,000,000 rounds</text>
+  <rect class="input" x="367" y="244" width="216" height="100" rx="14"/>
+  <text class="node-title" x="387" y="275">PBKDF2</text>
+  <text class="node-note" x="387" y="302">HMAC-SHA256</text>
+  <text class="node-note" x="387" y="326">1,000,000 rounds</text>
 
-  <rect x="82" y="390" width="205" height="90" rx="14" fill="#173753" stroke="#547690" stroke-width="1.5"/>
-  <text class="node-title" x="104" y="428">Secret Key</text>
-  <text class="node-note" x="104" y="458">32 random bytes</text>
+  <rect class="input" x="70" y="372" width="216" height="100" rx="14"/>
+  <text class="node-title" x="90" y="414">Secret Key</text>
+  <text class="node-note" x="90" y="446">32 random bytes</text>
 
-  <rect x="649" y="325" width="274" height="110" rx="16" fill="#1a3b58" stroke="#7699b2" stroke-width="1.7"/>
-  <text class="node-title" x="673" y="360">Root key</text>
-  <text class="node-note" x="673" y="388">HKDF-SHA256</text>
-  <text class="node-note" x="673" y="414">Combines both inputs</text>
-  <path class="neutral-line" d="M287 315H337"/>
-  <path class="neutral-line" d="M587 315H610Q625 315 625 330V354H649"/>
-  <path class="neutral-line" d="M287 435H608Q625 435 625 418V395H649"/>
+  <rect x="664" y="302" width="216" height="112" rx="14" fill="#1a3b58" stroke="#7699b2" stroke-width="1.7"/>
+  <text class="node-title" x="684" y="337">Root key</text>
+  <text class="node-note" x="684" y="366">HKDF-SHA256</text>
+  <text class="node-note" x="684" y="393">Uses both inputs</text>
+  <path class="neutral-line" d="M286 294H365"/>
+  <path class="neutral-line" d="M583 294H609Q624 294 624 309V320Q624 335 639 335H662"/>
+  <path class="neutral-line" d="M286 422H609Q624 422 624 407V396Q624 381 639 381H662"/>
 
-  <!-- The root key produces separate keys with separate HKDF labels. -->
-  <path d="M786 435V470" fill="none" stroke="#92adc3" stroke-width="2.5" stroke-linecap="round"/>
-  <path class="vault-line" d="M786 470H310V605H190V628"/>
-  <path class="auth-line" d="M786 470V500"/>
-  <circle cx="786" cy="470" r="5" fill="#92adc3"/>
+  <!-- Separate HKDF outputs for signing in and unlocking the vault. -->
+  <path d="M772 414V512" stroke="#92adc3" stroke-width="2.5"/>
+  <path class="auth-line" d="M772 512V558"/>
+  <path class="vault-line" d="M772 512H194Q178 512 178 528V558"/>
+  <circle cx="772" cy="512" r="5" fill="#92adc3"/>
 
-  <!-- Sign-in path -->
-  <rect x="650" y="500" width="273" height="90" rx="14" fill="#123a5d" stroke="#70bdff" stroke-width="1.8"/>
-  <text class="node-title" x="674" y="538">Sign-in key</text>
-  <text class="node-note" x="674" y="568">HKDF label: auth</text>
-  <path class="auth-line" d="M923 545H1037"/>
-  <text class="edge-label" x="980" y="528" text-anchor="middle">key + OTP</text>
+  <rect class="auth" x="664" y="560" width="216" height="100" rx="14"/>
+  <text class="node-title" x="684" y="602">Sign-in key</text>
+  <text class="node-note" x="684" y="634">HKDF label “auth”</text>
 
-  <rect x="1037" y="500" width="280" height="115" rx="14" fill="#123a5d" stroke="#70bdff" stroke-width="1.8"/>
-  <text class="node-title" x="1061" y="537">Sign-in check</text>
-  <text class="node-note" x="1061" y="566">Checks key and OTP</text>
-  <text class="node-note" x="1061" y="592">Compares SHA-256(key)</text>
+  <rect class="vault" x="70" y="560" width="216" height="100" rx="14"/>
+  <text class="node-title" x="90" y="602">Unlock key</text>
+  <text class="node-note" x="90" y="634">HKDF label “muk”</text>
 
-  <!-- Vault encryption path -->
-  <rect x="90" y="628" width="200" height="96" rx="14" fill="#103c41" stroke="#65dfbf" stroke-width="1.8"/>
-  <text class="node-title" x="113" y="668">Unlock key</text>
-  <text class="node-note" x="113" y="699">HKDF label: muk</text>
+  <rect class="vault" x="70" y="712" width="216" height="100" rx="14"/>
+  <text class="node-title" x="90" y="754">Collection key</text>
+  <text class="node-note" x="90" y="786">Randomly generated</text>
+  <path class="vault-line" d="M178 660V710"/>
+  <text class="edge-label" x="193" y="691">unwraps</text>
 
-  <rect x="405" y="628" width="220" height="96" rx="14" fill="#103c41" stroke="#65dfbf" stroke-width="1.8"/>
-  <text class="node-title" x="428" y="668">Collection key</text>
-  <text class="node-note" x="428" y="699">Random key · wrapped</text>
+  <rect class="vault" x="367" y="712" width="216" height="100" rx="14"/>
+  <text class="node-title" x="387" y="754">Item key</text>
+  <text class="node-note" x="387" y="786">One per item</text>
+  <path class="vault-line" d="M286 762H365"/>
+  <text class="edge-label" x="326" y="746" text-anchor="middle">HKDF</text>
 
-  <rect x="725" y="628" width="210" height="96" rx="14" fill="#103c41" stroke="#65dfbf" stroke-width="1.8"/>
-  <text class="node-title" x="748" y="668">Item key</text>
-  <text class="node-note" x="748" y="699">Derived for each item</text>
-  <path class="vault-line" d="M290 676H405"/>
-  <path class="vault-line" d="M625 676H725"/>
-  <text class="edge-label" x="347" y="657" text-anchor="middle">unwraps</text>
-  <text class="edge-label" x="675" y="657" text-anchor="middle">HKDF</text>
+  <rect class="vault" x="664" y="712" width="216" height="100" rx="14"/>
+  <text class="node-title" x="684" y="754">AES-256-GCM</text>
+  <text class="node-note" x="684" y="786">Encrypt item locally</text>
+  <path class="vault-line" d="M583 762H662"/>
 
-  <rect x="725" y="765" width="210" height="62" rx="14" fill="#103c41" stroke="#65dfbf" stroke-width="1.8"/>
-  <text class="node-title" x="748" y="796" font-size="21">AES-256-GCM</text>
-  <text class="node-note" x="748" y="817">Encrypt item locally</text>
-  <path class="vault-line" d="M830 724V765"/>
-  <path class="vault-line" d="M935 796H1037"/>
-  <text class="edge-label" x="985" y="780" text-anchor="middle">ciphertext</text>
+  <!-- Only the Worker talks to D1, through its DB binding. -->
+  <rect class="input" x="1018" y="244" width="314" height="212" rx="14"/>
+  <g class="icon" stroke="#ffad63" transform="translate(1054 279)">
+    <ellipse rx="13" ry="5" cy="-8"/>
+    <path d="M-13-8V8a13 5 0 0 0 26 0V-8M-13 0a13 5 0 0 0 26 0"/>
+  </g>
+  <text class="node-title" x="1082" y="287">Cloudflare D1</text>
+  <text class="node-note" x="1040" y="323">Encrypted items</text>
+  <text class="node-note" x="1040" y="351">Wrapped collection keys</text>
+  <text class="node-note" x="1040" y="379">Sign-in key hash (SHA-256)</text>
+  <text class="node-note" x="1040" y="407">Encrypted authenticator seed</text>
+  <text class="node-note" x="1040" y="435">Device and activity data</text>
+  <path class="neutral-line" marker-start="url(#arrow)" d="M1175 458V522"/>
+  <text class="edge-label" x="1190" y="496">D1 binding</text>
 
-  <rect x="1037" y="686" width="280" height="140" rx="14" fill="#103c41" stroke="#65dfbf" stroke-width="1.8"/>
-  <text class="node-title" x="1061" y="724">Database</text>
-  <text class="node-note" x="1061" y="754">Encrypted item data</text>
-  <text class="node-note" x="1061" y="782">Wrapped collection keys</text>
-  <text class="node-note" x="1061" y="810">Sign-in verifier</text>
+  <rect class="input" x="1018" y="524" width="314" height="288" rx="14"/>
+  <path class="icon" stroke="#ffad63" d="M1046 547l-8 8 8 8m16-16 8 8-8 8m-5-19-6 22"/>
+  <text class="node-title" x="1082" y="562">Cloudflare Workers</text>
+  <path d="M1019 580H1331V686H1019Z" fill="#123a5d"/>
+  <path d="M1019 686H1331V798Q1331 811 1318 811H1032Q1019 811 1019 798Z" fill="#103c41"/>
+  <text x="1040" y="614" fill="#8eccff" font-size="21" font-weight="650">Sign-in</text>
+  <text class="node-note" x="1040" y="642">Checks the sign-in key and</text>
+  <text class="node-note" x="1040" y="667">one-time code</text>
+  <text x="1040" y="730" fill="#78edcd" font-size="21" font-weight="650">Vault sync</text>
+  <text class="node-note" x="1040" y="759">Sends and receives encrypted</text>
+  <text class="node-note" x="1040" y="784">items and wrapped keys</text>
 
-  <text class="footer" x="50" y="880">Your master password, Secret Key, unlock key, collection keys and item keys never reach the server.</text>
+  <!-- Both HTTPS requests go to the same Worker. -->
+  <path class="auth-line" d="M880 610H1016"/>
+  <text class="edge-label" x="949" y="593" text-anchor="middle" textLength="80" lengthAdjust="spacingAndGlyphs">key + OTP</text>
+  <path class="vault-line" d="M880 762H1016"/>
+  <text class="edge-label" x="949" y="745" text-anchor="middle" textLength="80" lengthAdjust="spacingAndGlyphs">ciphertext</text>
+
+  <text class="footer" x="40" y="879">Relocker sends requests over HTTPS. Your master password, Secret Key and unwrapped vault keys stay on your device.</text>
 </svg>
