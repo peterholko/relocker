@@ -1,5 +1,5 @@
 #!/bin/bash
-# S1 spike: do ssh, ssh-keygen and git on this Mac work with a Secure Enclave key served over an
+# A check: do ssh, ssh-keygen and git on this Mac work with a Secure Enclave key served over an
 # agent socket, and how many signatures does ordinary work ask for? Each signature would be one
 # system prompt for the personal key.
 #

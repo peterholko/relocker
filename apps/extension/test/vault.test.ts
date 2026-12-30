@@ -151,14 +151,14 @@ describe("host matching", () => {
   });
 
   it("keeps exact host rules on their own hostname, including www", () => {
-    const bare = [{ host: "fortisbc.com", match: "exact" as const }];
-    expect(matchHosts("www.fortisbc.com", bare)).toBeNull();
-    expect(matchHosts("fortisbc.com", bare)).toBe("exact");
-    expect(matchHosts("accounts.fortisbc.com", bare)).toBeNull();
-    expect(matchHosts("www.accounts.fortisbc.com", bare)).toBeNull();
-    expect(matchHosts("www.www.fortisbc.com", bare)).toBeNull();
-    expect(matchHosts("wwwfortisbc.com", bare)).toBeNull();
-    expect(matchHosts("www.fortisbc.com.evil.net", bare)).toBeNull();
+    const bare = [{ host: "power.example", match: "exact" as const }];
+    expect(matchHosts("www.power.example", bare)).toBeNull();
+    expect(matchHosts("power.example", bare)).toBe("exact");
+    expect(matchHosts("accounts.power.example", bare)).toBeNull();
+    expect(matchHosts("www.accounts.power.example", bare)).toBeNull();
+    expect(matchHosts("www.www.power.example", bare)).toBeNull();
+    expect(matchHosts("wwwpower.example", bare)).toBeNull();
+    expect(matchHosts("www.power.example.evil.net", bare)).toBeNull();
 
     const withWww = [{ host: "WWW.Example.org.", match: "exact" as const }];
     expect(matchHosts("example.org", withWww)).toBeNull();

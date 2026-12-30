@@ -49,14 +49,14 @@ enum UnitChecks {
             try expectEqual(HostMatching.match(host: "x.login.other.net", rules: rules), nil)
 
             // A www host can be delegated separately. Exact rules never cross the label.
-            let bare = [HostRule(host: "fortisbc.com", match: "exact")]
-            try expectEqual(HostMatching.match(host: "www.fortisbc.com", rules: bare), nil)
-            try expectEqual(HostMatching.match(host: "fortisbc.com", rules: bare), "exact")
-            try expectEqual(HostMatching.match(host: "accounts.fortisbc.com", rules: bare), nil)
-            try expectEqual(HostMatching.match(host: "www.accounts.fortisbc.com", rules: bare), nil)
-            try expectEqual(HostMatching.match(host: "www.www.fortisbc.com", rules: bare), nil)
-            try expectEqual(HostMatching.match(host: "wwwfortisbc.com", rules: bare), nil)
-            try expectEqual(HostMatching.match(host: "www.fortisbc.com.evil.net", rules: bare), nil)
+            let bare = [HostRule(host: "power.example", match: "exact")]
+            try expectEqual(HostMatching.match(host: "www.power.example", rules: bare), nil)
+            try expectEqual(HostMatching.match(host: "power.example", rules: bare), "exact")
+            try expectEqual(HostMatching.match(host: "accounts.power.example", rules: bare), nil)
+            try expectEqual(HostMatching.match(host: "www.accounts.power.example", rules: bare), nil)
+            try expectEqual(HostMatching.match(host: "www.www.power.example", rules: bare), nil)
+            try expectEqual(HostMatching.match(host: "wwwpower.example", rules: bare), nil)
+            try expectEqual(HostMatching.match(host: "www.power.example.evil.net", rules: bare), nil)
             let withWww = [HostRule(host: "WWW.Example.org.", match: "exact")]
             try expectEqual(HostMatching.match(host: "www.example.org", rules: withWww), "exact")
             try expectEqual(HostMatching.match(host: "example.org", rules: withWww), nil)

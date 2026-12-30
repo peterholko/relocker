@@ -4,7 +4,7 @@ import Foundation
 import LocalAuthentication
 import Security
 
-/// The S1 spike: each check answers one of the plan's go/no-go questions on this Mac. Nothing
+/// Each check answers one question about what macOS allows on this Mac. Nothing
 /// here holds a real key, and every key it makes is thrown away.
 enum Spike {
     enum Outcome: String {

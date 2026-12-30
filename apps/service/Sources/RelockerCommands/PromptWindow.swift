@@ -149,11 +149,11 @@ enum PromptWindow {
                 length: long ? "1 day" : "1 hour", until: until, repositories: repositories, servers: long ? ["vps", "staging"] : ["vps"], notes: notes, code: "008912",
                 caller: caller)
         case .phone:
-            return .phone(fingerprint: "3f2a-9c41-0be7-55d2-a810", name: "Peter\u{2019}s iPhone", code: "555123", caller: caller)
+            return .phone(fingerprint: "3f2a-9c41-0be7-55d2-a810", name: "Pat\u{2019}s iPhone", code: "555123", caller: caller)
         case .keyUse:
             let blob = (try? SSHPublicKey.p384Blob(x963: Array(P384.Signing.PrivateKey().publicKey.x963Representation))) ?? []
             guard let key = try? KeyRecord(id: "sample", name: "mine", kind: .personal, purposes: [.login, .gitSigning], publicBlob: blob) else { return nil }
-            let action = SignGrant.Action.login(user: "peter", hostFingerprint: "SHA256:3vYk0n8qJ2a9Lr1c7XpQe5tWm4ZbHf6gUoAsDdKiNyE", hostName: "vps", forwarded: false)
+            let action = SignGrant.Action.login(user: "pat", hostFingerprint: "SHA256:3vYk0n8qJ2a9Lr1c7XpQe5tWm4ZbHf6gUoAsDdKiNyE", hostName: "vps", forwarded: false)
             return .keyUse(SignGrant(key: key, needsPresence: true, action: action), caller: long ? agent : Caller(
                 description: "ssh (pid 4242), run from iTerm2", asked: "Asked by ssh, from iTerm2"))
         }

@@ -24,7 +24,7 @@ struct PromptRequestTests {
             .lease(length: "1 hour", until: "Dec 5, 2026 at 1:44 AM", repositories: [], servers: ["vps"], notes: [], code: "008912", caller: fromITerm),
             .phone(fingerprint: "0a1b-2c3d-4e5f-6a7b-8c9d", name: "Pat\u{2019}s iPhone", code: "555123", caller: fromITerm),
             .keyUse(
-                try personalGrant(.login(user: "peter", hostFingerprint: "SHA256:abc", hostName: "vps", forwarded: false)),
+                try personalGrant(.login(user: "pat", hostFingerprint: "SHA256:abc", hostName: "vps", forwarded: false)),
                 caller: Callers.caller(for: chain("ssh", "zsh", "claude", "zsh", "login", "iTerm2")))
         ]
     }
@@ -37,7 +37,7 @@ struct PromptRequestTests {
             "let \"trial\" sign in to the server \"vps\" (address: 203.0.113.7; host key: SHA256:abc). Code 120 045. Asked from iTerm2",
             "start an agent lease for 1 hour, until Dec 5, 2026 at 1:44 AM, for servers vps. Code 008 912. Asked from iTerm2. Agents keep working while the screen is locked",
             "let an iPhone approve agent leases. Its key's fingerprint is 0a1b-2c3d-4e5f-6a7b-8c9d. Code 555 123. Asked from iTerm2. The iPhone will be called Pat\u{2019}s iPhone",
-            "sign in to vps as peter with mine. Asked by the AI agent claude, through ssh"
+            "sign in to vps as pat with mine. Asked by the AI agent claude, through ssh"
         ])
         #expect(try oneOfEach().map(\.kind) == PromptRequest.Kind.allCases, "every kind is covered")
         #expect(try oneOfEach().map(\.fromAgent) == [false, false, false, false, false, true])

@@ -7,7 +7,7 @@ Status: v1 architecture specification. Relocker is a single-user password vault 
 1. **Zero knowledge.** Cloudflare (the Worker, D1, logs, backups and Time Travel) never holds a key that decrypts an item or its metadata: titles, hosts, usernames, notes, every secret field, and the item type.
 2. **No email in sign-in.** No magic links, no Resend, no Gmail.
 3. **Symmetric primitives only** for vault confidentiality and sign-in: PBKDF2-HMAC-SHA256, HKDF-SHA256, SHA-256 and AES-256-GCM. A passkey stored in the vault is a signing key by nature (P-384 or RSA, as its site accepts; P-256 only in one made before 5 December 2026); that is the credential itself, not what protects the vault.
-4. **No WebAuthn requirement.** Daily unlock uses the Mac login password or Apple Watch, Face ID, or the master password in Chrome.
+4. **No WebAuthn requirement.** Daily unlock uses Face ID, Touch ID or the passcode on iPhone; Touch ID, the login password or an Apple Watch on the Mac; and the master password in Chrome.
 5. **No third-party crypto libraries:** WebCrypto in TypeScript; CryptoKit and CommonCrypto in Swift, plus Apple's Security framework for RSA passkeys, which CryptoKit doesn't do.
 
 ## Threat model
@@ -98,7 +98,7 @@ Items are split into four collections. Each has its own random 32-byte key.
 | `vault` | `api_key`, `certificate`, `note` | web |
 | `agent` | `ssh_key`, `github_app` | agent (the web app only to re-wrap it; see "Changing the master password") |
 
-- **Core and lazy collections:** setup creates the three core collections. `agent` is added later by the optional Mac service, the first time it links, which a server allows only with `MAC_SERVICE` set to `on` (`POST /api/keyset/collections`, agent devices only); the server refuses it if the collection already exists. See [ssh-and-agent-credentials.md](ssh-and-agent-credentials.md#data-model-s0).
+- **Core and lazy collections:** setup creates the three core collections. `agent` is added later by the optional Mac service, the first time it links, which a server allows only with `MAC_SERVICE` set to `on` (`POST /api/keyset/collections`, agent devices only); the server refuses it if the collection already exists. See [ssh-and-agent-credentials.md](ssh-and-agent-credentials.md#data-model).
 - **Keyset version:** the keyset has a `version` that goes up with every change to it. Adding a collection and changing the master password both send the version they started from, and fail with `KEYSET_VERSION_CONFLICT` if it moved, so the two can never race into an `agent` key wrapped under a password nobody can derive.
 
 ```text
@@ -162,7 +162,7 @@ ciphertext = nonce(12) || AES-256-GCM(itemKey(c, id), nonce, plaintext, aad) || 
 - **Paging:** a page holds at most 200 rows or about 8 MB of ciphertext; `hasMore` says to fetch again from `cursor`.
 - **Rollback signal:** a `cursor` lower than the one a client already holds means the server's data went backwards (a restore, or tampering). The extension and the Apple apps warn, then fetch everything again from the start with their version marks kept, so older versions are still refused and a cursor once sent too high can't freeze a device. A row raises its item's version mark only if it decrypts at that version, and a delete far beyond the version a client holds raises the mark by one only. That limit is counted per sync, so a hostile server that sends one false delete after another can still push a mark past an item's real versions. The item is then missing on that device, never shown as an older copy; forgetting the device and linking it again brings it back.
   - **Its limit:** a client that syncs only after new writes have carried the counter past its cursor again sees no warning. It never fetches the changes the restore undid, and keeps rows the restore removed. So after any D1 Time Travel restore, revoke every device on the Devices page and link each one again. (A restore from a Relocker backup makes a new keyset, which every device notices.)
-  - **Through a revocation:** a revoked device deletes every secret (its link, its keys, the Secret Key, its copy of the vault) but keeps its pins: the keyset ID, the key check values, the cursor and the version marks, none of them secret. Linked again to the same keyset, it carries on from them: the old check values stay the pins, the marks refuse older versions, and the old cursor is a floor, so a server whose sync ends below it is reported. Linked to another keyset, it starts afresh. "Forget this device" deletes the pins too; it is the way back after a restore.
+  - **Through a revocation:** a revoked device deletes every secret (its link, its keys, its copy of the vault, and in Chrome the Secret Key) but keeps its pins: the keyset ID, the key check values, the cursor and the version marks, none of them secret. Linked again to the same keyset, it carries on from them: the old check values stay the pins, the marks refuse older versions, and the old cursor is a floor, so a server whose sync ends below it is reported. Linked to another keyset, it starts afresh. "Forget this device" deletes the pins too; it is the way back after a restore.
 
 ## Sign-in
 
@@ -214,7 +214,7 @@ Checking `authKey` first means a stranger can't lock the owner out by burning TO
   - The approval form token is a random, single-use value recorded in D1.
   - A code is burned as soon as its hash matches, before PKCE is checked.
   - Tokens last 30 days for Chrome and 90 days for the Mac app, however much they are used.
-  - The iPhone's token lasts 90 days from its last use: each use renews it, with no hard limit. Linking an iPhone again ends its key for approving leases, and needs the Secret Key, so a link in use doesn't run out. A stolen copy of the token works until the iPhone is removed, and yields only what the threat table lists for a device token.
+  - The iPhone's token lasts 90 days from its last use: each use renews it, with no hard limit. Linking an iPhone again ends its key for approving leases, so a link in use doesn't run out. A stolen copy of the token works until the iPhone is removed, and yields only what the threat table lists for a device token.
   - The Mac service's token lasts 90 days from its last use: each use renews it, with no hard limit. Re-linking can name the Mac's previous agent device by that device's token (only that Mac holds it), which is then revoked.
   - Device records stay after expiry so the owner can still revoke an old cached vault. An expired token answers `TOKEN_EXPIRED`; once revoked, it answers `DEVICE_REVOKED` and the device wipes itself when it reconnects, however long it was away.
   - Rotating the authenticator signs every other browser out.
@@ -318,8 +318,8 @@ These are three different things, and none replaces another.
 | --- | --- | --- | --- | --- |
 | Web app | Memory. Optional "remember on this browser" saves it in `localStorage`; off by default | Memory only | Master password | For the session only |
 | Chrome extension | `chrome.storage.local`, restricted to trusted contexts | The logins key only, raw in `chrome.storage.session`, restricted to trusted contexts. `muk` is discarded | Master password in the popup. Locks after idle (alarm), when the screen locks (`chrome.idle`), and on demand | `keysetId`, the logins key check value, per-item version marks, sync cursor, and time of the last complete verified sync |
-| Apple apps and AutoFill | Not kept after unlock | Logins and passkeys keys in the shared Keychain access group, using the data protection keychain with `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly` and `.userPresence` | Face ID, Mac login password or Apple Watch | Same as Chrome, in the local cache, which is sealed (AES-GCM) under a key derived from the logins key and a per-device random salt kept in the Keychain. Each save raises a generation number also kept in the Keychain, so an older copy put back, or the copy deleted, is refused and reported. A failed write or read of that number fails closed. Password QuickType identities are disabled because direct requests do not identify the page; the identity store publishes passkey sites and account names only. Manual password AutoFill requires a parsed service host, with confirmation for a page on HTTP or a custom port. A native app's request names only domains that list the app themselves, which iOS checks, and needs none |
-| Mac service | Asked for once when linking, not kept | The `agent` key only. Full mode: a keychain item usable only by your team's apps, behind your Mac password or Watch. Limited mode: wrapped by a Secure Enclave `ML-KEM-1024` key plus a login-keychain binding secret | One system prompt to unlock and per lease ([SSH keys and the Secure Enclave](#ssh-keys-and-the-secure-enclave)) | Same as Chrome, in its local ciphertext cache |
+| Apple apps and AutoFill | Not kept after unlock | Logins and passkeys keys in the shared Keychain access group, using the data protection keychain with `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly` and `.userPresence` | Face ID, Touch ID or the passcode; on the Mac, Touch ID, the login password or an Apple Watch | Same as Chrome, in the local cache, which is sealed (AES-GCM) under a key derived from the logins key and a per-device random salt kept in the Keychain. Each save raises a generation number also kept in the Keychain, so an older copy put back, or the copy deleted, is refused and reported. A failed write or read of that number fails closed. Password QuickType identities are disabled because direct requests do not identify the page; the identity store publishes passkey sites and account names only. Manual password AutoFill requires a parsed service host, with confirmation for a page on HTTP or a custom port. A native app's request names only domains that list the app themselves, which iOS checks, and needs none |
+| Mac service | Asked for once when linking, not kept | The `agent` key only, inside the service's sealed state. That opens with a Secure Enclave `ML-KEM-1024` key plus a binding secret, which is in your team's keychain group in Full mode and in the login keychain in Limited mode | One system prompt to unlock and per lease ([SSH keys and the Secure Enclave](#ssh-keys-and-the-secure-enclave)) | None: it syncs no items yet |
 
 **Saving a password from iPhone AutoFill** (iOS 26.2 or later) goes through the same item writes as the apps: a new `logins` item, or an update that names the version it read, which the server refuses if the item has moved on. It always takes the system prompt and a tap, never happens offline, and refuses the vault's own host and Relocker's own apps, so the master password can't end up in `logins`, the collection Chrome can open.
 
@@ -340,9 +340,7 @@ These are three different things, and none replaces another.
 
 ## SSH keys and the Secure Enclave
 
-The optional Mac service (`apps/service`) manages SSH keys directly inside the Mac's Secure Enclave so private key material never exists in software memory or in files under `~/.ssh`. It requires macOS 26 or later on Apple Silicon (for Secure Enclave `ML-KEM-1024`, `ML-DSA-87`, and `P-384` support). Full agent-lease design rationale lives in [ssh-and-agent-credentials.md](ssh-and-agent-credentials.md); this section specifies the concrete cryptographic, hardware, and protocol design implemented in `ServiceKit`.
-
-![Proposed Full mode. The Relocker Mac Service uses SSH key references from its team’s Keychain access group. The Secure Enclave holds the private keys and signs for SSH and Git.](assets/ssh-key-storage.svg)
+The optional Mac service (`apps/service`) manages SSH keys directly inside the Mac's Secure Enclave so private key material never exists in software memory or in files under `~/.ssh`. It requires macOS 26 or later on Apple Silicon (for Secure Enclave `ML-KEM-1024`, `ML-DSA-87`, and `P-384` support). It is experimental, with [known problems](../SECURITY.md#known-problems-in-the-mac-service) that some of the rules below don't hold against yet. Leases and the rest of its design are in [ssh-and-agent-credentials.md](ssh-and-agent-credentials.md); this section specifies the concrete cryptographic, hardware, and protocol design implemented in `ServiceKit`.
 
 ### Secure Enclave key types and creation invariants
 
@@ -372,11 +370,12 @@ Each signature creates a brand-new `LAContext` and never reuses an authenticated
 
 ### Sealing, unlocking, and state rollback protection
 
-In **Limited mode** (current unsigned/personal build), private key handles and service configuration are sealed on disk under a random 32-byte `serviceKey` generated once by `relocker setup`:
+Private key handles and service configuration are sealed on disk under a random 32-byte `serviceKey` generated once by `relocker setup`:
 
 ```text
 serviceKey          = 32 random bytes (CSPRNG, generated at `relocker setup`)
-bindingSecret       = 32 random bytes stored in the login keychain (build-scoped, no dialogs)
+bindingSecret       = 32 random bytes in the keychain (login keychain in Limited mode,
+                        your team's keychain group in Full mode)
 
 -- Unlock envelope (unlock.json, version 2) --
 (shared, encap)     = ML-KEM-1024.Encapsulate(enclaveUnlockPub)
@@ -394,10 +393,10 @@ applicationPassword = HKDF-SHA256(ikm = serviceKey, salt = empty,
                         info = "relocker-application-password-v1", 32 bytes)
 ```
 
-- **Two-part unlock gate:** Opening `unlock.json` requires both the Secure Enclave (`ML-KEM-1024` decapsulation behind a `.userPresence` system prompt while the Mac screen is unlocked) and `bindingSecret` from the login keychain. The service disables keychain UI (`SecKeychainSetUserInteractionAllowed(false)`), so another binary or unsigned build trying to read `bindingSecret` fails silently instead of raising a keychain prompt.
+- **Two-part unlock gate:** Opening `unlock.json` requires both the Secure Enclave (`ML-KEM-1024` decapsulation behind a `.userPresence` system prompt while the Mac screen is unlocked) and `bindingSecret` from the keychain. In Limited mode only the build that made `bindingSecret` can read it freely. The service disables keychain UI in its own process (`SecKeychainSetUserInteractionAllowed(false)`), so it never raises a keychain dialog itself. Another program that asks for the secret does raise one, which names that program and needs your login password. In Full mode only builds signed by your team can read it.
 - **Locked means unusable agent keys:** While locked (or after `relocker lock`, screen lock when no lease overrides it, or revocation), the service wipes `serviceKey`, `link.agentKey`, and runtime handles from memory. Without `serviceKey`, `applicationPassword` cannot be derived, so agent Secure Enclave handles cannot sign even if read from memory or disk.
-- **Monotonic state generation anchor (`StateStore`):** `state.sealed` holds the Secure Enclave handles (`StoredKey`), `KeyRecord` rules, approval key handles, enrolled iPhone public key, server entries, optional GitHub App credentials, and the vault link. Every save increments `state.generation`, writes atomically (`0600` temp file + `rename`), and records the new generation externally in the login keychain (`GenerationAnchor`). Loading refuses any file whose generation is older than the anchor, refuses a missing file when an anchor exists, and refuses a missing anchor when a file exists. If persisting a security-sensitive revocation (removing a phone, key, server, GitHub App, or server-revoked agent state) fails, the service advances the external anchor past the stale generation and locks, failing closed on restart rather than reloading revoked authority.
-- **Full mode vs. Limited mode:** Limited mode stores opaque Secure Enclave handles inside `state.sealed` protected by `bindingSecret`. The planned Full mode (requiring a paid Apple Developer team signature and provisioning profile) would store the same Secure Enclave keys as items in the macOS data protection keychain scoped to the owner's team access group.
+- **Monotonic state generation anchor (`StateStore`):** `state.sealed` holds the Secure Enclave handles (`StoredKey`), `KeyRecord` rules, approval key handles, enrolled iPhone public key, server entries, optional GitHub App credentials, and the vault link. Every save increments `state.generation`, writes atomically (`0600` temp file + `rename`), and records the new generation externally, in the same keychain as `bindingSecret` (`GenerationAnchor`). Loading refuses any file whose generation is older than the anchor, refuses a missing file when an anchor exists, and refuses a missing anchor when a file exists. If persisting a security-sensitive revocation (removing a phone, key, server, GitHub App, or server-revoked agent state) fails, the service advances the external anchor past the stale generation and locks, failing closed on restart rather than reloading revoked authority.
+- **Full mode vs. Limited mode:** Both keep opaque Secure Enclave handles inside `state.sealed`. They differ in where `bindingSecret` and the generation are kept. Full mode needs a paid Apple Developer team signature, a provisioning profile and a root-owned install; it is built, and no signed build has run it yet.
 
 ### SSH agent protocol and signing policy (`signing.sock`)
 
@@ -428,7 +427,7 @@ Relocker never edits `~/.ssh/config`. Instead, `SSHSettings` atomically writes `
 
 Secure Enclave SSH private keys are bound to the Mac's hardware and never enter the Relocker server or encrypted vault backups. In the `agent` collection, an `ssh_key` item with `storage: "secure_enclave"` stores only public metadata (`algorithm: "ecdsa-p384"`, `publicKey`, `fingerprint`, `role`, `purposes`, pinned `hosts`), `deviceId`, and the local handle/tag reference.
 
-The vault schema also supports `storage: "vault"` for an imported OpenSSH private key encrypted in an item. [Implementation status](ssh-and-agent-credentials.md#what-is-built)
+The vault schema also supports `storage: "vault"` for an imported OpenSSH private key encrypted in an item. The Mac service writes neither kind yet: [Not built yet](ssh-and-agent-credentials.md#not-built-yet)
 
 When the owner revokes the Mac device from the web vault (`DEVICE_REVOKED`), the service atomically strips all agent keys, repositories, server entries, GitHub App credentials, and the vault link from `state.sealed` and locks. **Personal Secure Enclave keys, approval keys, and iPhone enrollment are deliberately preserved** so a compromised or lying vault server cannot destroy unrecoverable personal hardware keys. If the wiped state cannot be saved to disk, the service advances the external generation anchor and locks so revoked agent keys cannot reload on restart.
 
@@ -445,23 +444,14 @@ When the owner revokes the Mac device from the web vault (`DEVICE_REVOKED`), the
 - **Audit events:** the event type, actor, client type, item ID and time. No titles, hosts, repositories or other metadata. Clients may upload up to 100 events in one `POST /api/audit` batch, stamped with the upload time. Each event must be about a collection the reporting client can read. Each device or browser session may report 2,000 client events per UTC day; a batch past that is refused whole (429 `TOO_MANY_EVENTS`), and `audit.limit_reached` is recorded once that day. Kept for 90 days; pruning runs once a day by a Cloudflare Cron Trigger, and after each web sign-in.
 - **Zone settings:** minimum TLS 1.2, TLS 1.3 on, Always Use HTTPS, and a WAF rate limit on `/api/auth/*`.
 
-## Phases
+## What is still open
 
-0. **Repository and crypto core:** the TypeScript crypto package and shared test vectors.
-1. **Worker and D1 schema**, with tests.
-2. **Web app:** setup, sign-in, lock and unlock, items, TOTP codes, generator, devices, and master password change.
-3. **Chrome extension.**
-4. **Apple apps and AutoFill extensions** (needs Xcode, and an Apple Developer account to sign and side-load them). The Swift crypto core passes the same test vectors first. Building without Xcode applies only to the Mac service's command-line tool. The code is in [apps/apple](../apps/apple/README.md):
-   - **Done:** the Swift core passes the vectors and works against the Worker; every target builds cleanly, and the signed iPhone app runs on an iPhone, linked to the deployed server.
-   - **Still to do:** the rest of the [on-device checks](../apps/apple/README.md#checks-for-the-first-device-build), AutoFill among them, and signed Mac distribution.
-
-**Full functionality and security require Full mode:** the Mac components installed system-wide (root-owned files, your admin password) and an Apple Developer account to sign and side-load the apps. Owners without these get **Limited mode**, which works but with stated limitations; [ssh-and-agent-credentials.md](ssh-and-agent-credentials.md#full-mode-and-limited-mode) lists them.
-
-SSH keys and credentials for AI coding agents have a document of their own, [ssh-and-agent-credentials.md](ssh-and-agent-credentials.md). The `agent` collection, its item types, the `agent` device type described above and the Mac service itself are built; [What is built](ssh-and-agent-credentials.md#what-is-built) says what is still missing.
+- **Apple apps:** the rest of the [on-device checks](../apps/apple/README.md#checks-for-the-first-device-build), AutoFill among them, and a signed Mac app that others can install.
+- **Mac service:** its [known problems](../SECURITY.md#known-problems-in-the-mac-service), and what [isn't built yet](ssh-and-agent-credentials.md#not-built-yet).
 
 ## Test vectors
 
-[`packages/crypto/test-vectors/relocker-v1.json`](../packages/crypto/test-vectors/relocker-v1.json) is generated by [`packages/crypto/scripts/generate-vectors.mjs`](../packages/crypto/scripts/generate-vectors.mjs), a reference implementation that uses only `node:crypto`. The TypeScript package uses WebCrypto and must reproduce it byte for byte, and so must the Swift implementation later. The vectors cover:
+[`packages/crypto/test-vectors/relocker-v1.json`](../packages/crypto/test-vectors/relocker-v1.json) is generated by [`packages/crypto/scripts/generate-vectors.mjs`](../packages/crypto/scripts/generate-vectors.mjs), a reference implementation that uses only `node:crypto`. The TypeScript package, which uses WebCrypto, and the Swift implementation must both reproduce it byte for byte. The vectors cover:
 
 - NFKD edge cases;
 - Secret Key encoding and its rejection cases;

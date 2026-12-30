@@ -3,7 +3,7 @@
 > [!WARNING]
 > **Experimental. Don't give it keys you rely on.** It has [known security problems](../../SECURITY.md#known-problems-in-the-mac-service) that aren't fixed yet, it hasn't been used for real, and nobody independent has reviewed it.
 
-The Mac service from [docs/ssh-and-agent-credentials.md](../../docs/ssh-and-agent-credentials.md): SSH keys with no key files, and leases that let AI coding agents sign commits, push, and sign in to your servers without ever holding a key.
+The Mac service gives you SSH keys with no key files, and leases that let AI coding agents sign commits, push, and sign in to your servers without ever holding a key. How it works, and why, is in [docs/ssh-and-agent-credentials.md](../../docs/ssh-and-agent-credentials.md).
 
 **It is optional.** Relocker is a password vault without it: nothing else in the repository depends on this package, and a server refuses the service unless its `MAC_SERVICE` setting is `on`.
 
@@ -13,11 +13,11 @@ For the full technical specification of the Secure Enclave key hierarchy, sealin
 
 ## Status
 
-**The service is experimental: it is built, and has not been used for real yet.** It holds keys in the Secure Enclave, signs agents in to your servers and mints GitHub tokens during leases, runs under launchd, links to a Relocker server, and wipes its agent keys when you remove the Mac in the web app. Only an early build has been installed, with no keys or servers, and `relocker link` has never been run against a deployed server: everything is tested with prompts forbidden, and against stand-ins for GitHub. The plan's section "What is built" has the full list, and what is still missing.
+**The service is experimental: it is built, and has not been used for real yet.** It holds keys in the Secure Enclave, signs agents in to your servers and mints GitHub tokens during leases, runs under launchd, links to a Relocker server, and wipes its agent keys when you remove the Mac in the web app. Only an early build has been installed, with no keys or servers, and `relocker link` has never been run against a deployed server: everything is tested with prompts forbidden, and against stand-ins for GitHub. [Not built yet](../../docs/ssh-and-agent-credentials.md#not-built-yet) says what is missing.
 
 - `Sources/ServiceKit`: the SSH wire format and the SSH agent protocol, host key checks, the request rules (`Policy`), leases and iPhone approvals (`LeaseBook`), the service's core and its sockets, the Secure Enclave keys and the sealed state, GitHub tokens, the link to the vault's server, and `relocker doctor`.
 - `Sources/RelockerCommands`: the commands, the `sandbox-connect` helper for `ssh` inside Claude Code's sandbox, the window beside each prompt (`relocker prompt-window`), and the notification a lease's start posts. `Sources/relocker` is only its entry point.
-- `Sources/relocker-harness`: the integration harness's demo service and the same commands, in one program, for `scripts/check-service.sh`. `Sources/relocker-spike` holds developer spikes. Neither is bundled into Relocker Service.app.
+- `Sources/relocker-harness`: the integration harness's demo service and the same commands, in one program, for `scripts/check-service.sh`. `Sources/relocker-spike` holds small programs for checking what macOS allows; `scripts/spike-git.sh` uses it to count the prompts git raises. Neither is bundled into Relocker Service.app.
 - `Sources/relocker-link-check`: a check that links the service to a real server with prompts forbidden. It is never put in `Relocker Service.app`.
 - The lease request and approval format lives in `../apple/RelockerKit/Sources/RelockerLeases`, a module of its own, because the Relocker iPhone app builds from it too. The Mac app and the AutoFill extensions don't use it.
 
@@ -65,9 +65,9 @@ RELOCKER_LINK_CHECK_BIN="$(cd ../service && swift build --show-bin-path)/relocke
 
 ## Installing
 
-`scripts/install.sh` installs the service for you alone, in Limited mode: `~/Applications/Relocker Service.app`, and a launch file so that macOS starts it when you log in. It lists Limited mode's limits and asks before it does anything. It sets nothing up: `relocker setup`, `relocker unlock` and `relocker link` are yours to run afterwards, in your own terminal. The service turns away changes that an AI agent asks for.
+Start here: from `apps/service`, run `scripts/install.sh`. It builds the service, signs it on your Mac, and installs it for you alone, in Limited mode: `~/Applications/Relocker Service.app`, and a launch file so that macOS starts it when you log in. It lists Limited mode's limits and asks before it does anything. It sets nothing up: `relocker setup`, `relocker unlock` and `relocker link` are yours to run afterwards, in your own terminal. The service turns away changes that an AI agent asks for.
 
-- **Nothing is touched before it is identified.** The vault's Mac app is called `Relocker.app`, as the service's was until 12 December 2026, and may be in `~/Applications` too. The installer stops, moves or deletes something only if its bundle ID, program and owner are the service's, with no links in the path. Anything it can't tell is refused.
+- **Nothing is touched before it is identified.** The vault's Mac app is called `Relocker.app`, as an early build of the service was, and may be in `~/Applications` too. The installer stops, moves or deletes something only if its bundle ID, program and owner are the service's, with no links in the path. Anything it can't tell is refused.
 - **A setup is never stranded.** In Limited mode only the build that made a setup can open it. `--replace` moves the two together into `~/Library/Application Support/Relocker/replaced`, and so does `--remove`; `--restore` puts them back. The new setup has keychain items of its own, so it can't overwrite the old one's. Delete a replaced setup yourself, once the new keys work everywhere.
 - **It all happens or none of it does.** The new copy is checked beside its place first. If the new service doesn't start and answer, the old one goes back and is started again.
 
@@ -102,7 +102,15 @@ Each of these is yours to type, in your own terminal, by the full path the insta
 6. `relocker ssh vps` signs in, from your terminal or from an agent's sandbox.
 7. `relocker sandbox-config` prints what to put in Claude Code's settings and git's.
 
-For pushing to GitHub with one-hour tokens, import a GitHub App with `relocker github-app import`, and start a lease that names the repository: `relocker lease start --repos owner/project --for 1h`. Keep one lease at a time: a new one replaces the last. When a task needs a server and a repository, name both in one lease. To have the web app's activity list and its device list reach this Mac, link it with `relocker link https://<your server>`, after turning `MAC_SERVICE` on there.
+For pushing to GitHub with one-hour tokens:
+
+1. On GitHub, under **Settings > Developer settings > GitHub Apps**, make a private App with these repository permissions: Contents read and write, Pull requests read and write, Metadata read. It needs no webhook.
+2. Install it on the repositories agents may work in, and no others. The installation ID is the number at the end of the page's address.
+3. Generate a private key on the App's page. GitHub downloads it as a `.pem` file.
+4. `relocker github-app import --app-id <n> --installation-id <n> --key <the .pem file> --repos owner/project`. One prompt. Then delete the file.
+5. Protect each repository's default branch, so that nothing merges without your approval. [GitHub credentials for agents](../../docs/ssh-and-agent-credentials.md#github-credentials-for-agents) lists the rules.
+
+Then start a lease that names the repository: `relocker lease start --repos owner/project --for 1h`. Keep one lease at a time: a new one replaces the last. When a task needs a server and a repository, name both in one lease. To have the web app's activity list and its device list reach this Mac, link it with `relocker link https://<your server>`, after turning `MAC_SERVICE` on there.
 
 To approve leases from your iPhone while away, link the Mac first, then run `relocker phone add` and type the fingerprint the iPhone shows under **Settings > Approve Leases for a Mac**. After that, `relocker lease renew --hosts vps` sends a request to the iPhone, which shows it when you open Relocker, and `relocker lease wait` waits up to 90 seconds for your answer. It exits with 0 once the lease has started, 75 when there is no answer yet, and 77 when you declined. Run it again after a 75. `relocker lease renew --paste` prints the request as a line to copy instead.
 
@@ -120,9 +128,9 @@ Each lease start posts a macOS notification ("Agent lease started", with what it
 
 ## What a prompt looks like
 
-Every approval is macOS's own password box. Its size, padlock and buttons are macOS's; Relocker writes only the sentence in the middle, which macOS puts between "Relocker is trying to" and a full stop. The sentence gives what you are approving, then the code, then who asked, and only then anything long or anything the asker chose, so nothing can push the code out of view:
+Every approval is macOS's own password box. Its size, padlock and buttons are macOS's; Relocker writes only the sentence in the middle, which macOS puts between "Relocker Service is trying to" and a full stop. The sentence gives what you are approving, then the code, then who asked, and only then anything long or anything the asker chose, so nothing can push the code out of view:
 
-> Relocker is trying to unlock itself. Code 434 771. Asked from iTerm2.
+> Relocker Service is trying to unlock itself. Code 434 771. Asked from iTerm2.
 
 Your terminal prints the code the same way, in two groups of three digits.
 
@@ -146,4 +154,4 @@ draws it into a PNG, with no window at all. The kinds are `unlock`, `link`, `cha
 
 ## Building the app bundle
 
-`scripts/assemble.sh` assembles `Relocker Service.app` around the tool and signs it; its header explains the options. The app carries Relocker's icon (the web app's `icon-512.png`, or the PNG named in `RELOCKER_SERVICE_ICON`), which macOS shows beside the prompts the service raises and in Login Items. An icon proves nothing about who is asking: the code a prompt shows is the check. The keychain rules need the bundle, a team signature and a provisioning profile, which is what S1's remaining checks use.
+`scripts/assemble.sh` assembles `Relocker Service.app` around the tool and signs it; its header explains the options. The app carries Relocker's icon (the web app's `icon-512.png`, or the PNG named in `RELOCKER_SERVICE_ICON`), which macOS shows beside the prompts the service raises and in Login Items. An icon proves nothing about who is asking: the code a prompt shows is the check. Full mode's keychain rules need the bundle, a team signature and a provisioning profile.

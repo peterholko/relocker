@@ -36,12 +36,12 @@ It comes with a web app, a Chrome extension, iPhone and Mac apps with AutoFill, 
 - **Client-side encryption.** Titles, websites, usernames, notes and item secrets are encrypted before they leave your device.
 - **Three things to sign in.** A master password, a Secret Key from your printed Emergency Kit, and a code from your authenticator. A stolen database alone cannot verify password guesses without your Secret Key.
 - **Everything in one vault.** Logins with their one-time codes, passkeys, API keys and certificates with their expiry dates, and secure notes.
-- **Fills where you sign in.** A click in Chrome, or AutoFill behind Face ID and Touch ID on iPhone and Mac. Matching logins appear for the current site; filling one saved elsewhere requires an explicit choice. On iPhone, iOS can hand Relocker a new or changed password to save.
+- **Fills where you sign in.** A click in Chrome, or AutoFill on iPhone and Mac. Chrome fills only a login saved for the site you're on. On iPhone and Mac, one saved for another site takes a search and a confirmation. On iPhone, iOS can hand Relocker a new or changed password to save.
 - **Each device gets only what it needs.** Chrome receives the key for logins and nothing else, so it can't open your API keys or passkeys.
 - **Devices you approve.** Every device is linked through an approval that needs a fresh authenticator code. An iPhone links by scanning a one-time QR code.
 - **Backups you can check.** Download an encrypted backup, verify that it opens, and restore it onto an empty server. An unencrypted export is there if you ever want to leave.
 - **A record of what happened.** Sign-ins, new devices, exports and item changes are listed in an activity log.
-- **Kept to your network, if you like.** One setting makes the server refuse every address but your own. Away from home, the apps keep filling from the copy they hold.
+- **Kept to your network, if you like.** One setting makes the server refuse every address but your own. Away from home, the apps can fill from the copy they hold for up to seven days after their last full sync, and ask each time.
 - **Nothing extra.** No email, no analytics, no third-party crypto libraries: WebCrypto in TypeScript, and Apple's own CryptoKit, CommonCrypto and Security frameworks in Swift.
 
 ## How it works
@@ -54,10 +54,6 @@ It comes with a web app, a Chrome extension, iPhone and Mac apps with AutoFill, 
 
 The full design, including every format and label, is in [docs/design.md](docs/design.md).
 
-### SSH key storage
-
-![Proposed Full mode. The Relocker Mac Service uses Keychain references to request signatures from the Mac’s Secure Enclave.](docs/assets/ssh-key-storage.svg)
-
 ## What's in the box
 
 | Piece | What it does | Where |
@@ -65,7 +61,7 @@ The full design, including every format and label, is in [docs/design.md](docs/d
 | **Web app** | The whole vault: every item type, the generator, devices, backups and the activity log | [`apps/web`](apps/web) |
 | **Server** | Stores and syncs ciphertext, checks sign-in, links devices, and serves the web app. A Cloudflare Worker with a D1 database | [`apps/worker`](apps/worker/README.md) |
 | **Chrome extension** | Fills logins and one-time codes on a click. Manifest V3, with no always-on content script | [`apps/extension`](apps/extension/README.md) |
-| **iPhone and Mac apps** | AutoFill for passwords and passkeys, unlocked with Face ID, Touch ID or Apple Watch | [`apps/apple`](apps/apple/README.md) |
+| **iPhone and Mac apps** | AutoFill for passwords and passkeys, unlocked with Face ID, Touch ID or your passcode, or an Apple Watch on the Mac. New passkeys use ES384 or RSA keys, so a site that accepts only ES256 can't use one | [`apps/apple`](apps/apple/README.md) |
 | **Relocker OTP** | An offline iPhone app for sign-in codes, with encrypted backups. It keeps the code that guards your vault out of the vault and out of the Relocker app. Any authenticator app works in its place | [`apps/apple`](apps/apple/README.md#relocker-otp) |
 | **Mac service** *(experimental, opt-in)* | Not for keys you rely on yet: it has [known problems](SECURITY.md#known-problems-in-the-mac-service). An SSH agent and short-lived GitHub token service for AI coding agents; disabled on servers unless `MAC_SERVICE=on` | [`apps/service`](apps/service/README.md) |
 | **Crypto core** | One implementation in TypeScript and one in Swift, held to the same test vectors byte for byte | [`packages/crypto`](packages/crypto) |
@@ -96,7 +92,7 @@ Open http://localhost:8787 and create a vault with the `SETUP_TOKEN` in `apps/wo
 
 ### Host your own
 
-It runs in a Cloudflare account you own: a Worker for the server, a D1 database for the vault, and HTTPS from Cloudflare. It fits the free plan. [Deploying](apps/worker/README.md#deploying) has the steps.
+It runs in a Cloudflare account you own: a Worker for the server, a D1 database for the vault, and HTTPS from Cloudflare. It fits the free plan. You also need a domain in that account. [Deploying](apps/worker/README.md#deploying) has the steps.
 
 Then open your domain, create the vault, and print your Emergency Kit. The [extension](apps/extension/README.md) and the [Apple apps](apps/apple/README.md) are built from source and pointed at your server.
 
@@ -108,6 +104,7 @@ Then open your domain, create the vault, and print your Emergency Kit. The [exte
 | A hash of your sign-in key | Any key that opens an item |
 | Your authenticator seed, encrypted under a server key | Titles, websites, usernames or notes |
 | How many items each collection holds, their rough sizes and timestamps | What any item contains |
+| Your devices and browsers, and a log of sign-ins and of when items were used or changed | |
 
 What that means in practice:
 
@@ -141,7 +138,7 @@ Recovery starts from the host, so keep the host account's password and second fa
 <details>
 <summary><strong>Why is Relocker OTP a separate app?</strong></summary>
 
-The code that guards your vault can't be kept in the vault: you would need the vault open to sign in to it. It is kept out of the Relocker app too. The iPhone app receives only your logins and passkeys, and the code is what it lacks to sign in as the web app does. So a compromised Relocker app is capped at logins and passkeys.
+The code that guards your vault can't be kept in the vault: you would need the vault open to sign in to it. It is kept out of the Relocker app too. The iPhone app receives only your logins and passkeys, but it sees your master password and Secret Key when you first unlock it. The code is what a compromised one would still need to sign in and open everything else, unless it also had a copy of your server's data.
 
 It is still the same phone, behind the same Face ID and passcode, so it is not a second device. Any authenticator app works in its place. To keep the code on a second device, use an authenticator on one.
 
@@ -157,7 +154,7 @@ No. Relocker is built for one person. It has no sharing, roles or organisations.
 <details>
 <summary><strong>Do I have to use Cloudflare?</strong></summary>
 
-Today, yes. The server is a Worker with a D1 database in your own Cloudflare account: there is no machine to patch, and the free plan covers a personal vault. It stores encrypted vault data, a sign-in verifier and an encrypted authenticator seed. A separate server for your own machine, written in Rust, is in development. It has no release date yet.
+Today, yes. The server is a Worker with a D1 database in your own Cloudflare account, on a domain you own: there is no machine to patch, and the free plan covers a personal vault. It stores encrypted vault data, a sign-in verifier and an encrypted authenticator seed. A separate server for your own machine, written in Rust, is in development. It has no release date yet.
 
 An active host compromise can replace the web app and capture your master password when you next sign in through it.
 
@@ -168,7 +165,7 @@ An active host compromise can replace the web app and capture your master passwo
 
 No. You build the extension and the Apple apps from source. A build installed from Xcode with a paid Apple developer account has to be reinstalled once a year.
 
-Relocker and Relocker OTP on the iPhone are both installed this way. Installed together, they stop opening together, and then the phone gives you neither AutoFill nor a sign-in code. Install fresh builds before the date.
+Relocker and Relocker OTP on the iPhone are both installed this way. Built around the same time, they stop opening around the same time, and then the phone gives you neither AutoFill nor a sign-in code. Relocker OTP shows its date under **Backups**; install fresh builds before it.
 
 </details>
 
@@ -183,7 +180,7 @@ For a copy to come back to, use the encrypted backup instead. [What each kind of
 
 ## Roadmap
 
-- Fixing the optional Mac service's [known problems](SECURITY.md#known-problems-in-the-mac-service), then expanding and signing it ([`apps/service`](apps/service/README.md), experimental and disabled on servers unless `MAC_SERVICE=on`), described in [docs/ssh-and-agent-credentials.md](docs/ssh-and-agent-credentials.md). Relocker works without it.
+- Fixing the optional Mac service's [known problems](SECURITY.md#known-problems-in-the-mac-service), then expanding and signing it ([`apps/service`](apps/service/README.md), experimental and disabled on servers unless `MAC_SERVICE=on`), designed in [docs/ssh-and-agent-credentials.md](docs/ssh-and-agent-credentials.md). Relocker works without it.
 - A signed, notarized Mac app.
 - A server for your own machine, written in Rust, as an alternative to Cloudflare.
 
@@ -205,7 +202,7 @@ The Apple apps have their own checks in [`apps/apple`](apps/apple/README.md). Th
 - [Worker](apps/worker/README.md): the API, local development and deployment on Cloudflare.
 - [Chrome extension](apps/extension/README.md): how it matches and fills, and how to build it.
 - [Apple apps](apps/apple/README.md): the iPhone and Mac apps, AutoFill and Relocker OTP.
-- [Mac service](apps/service/README.md) & [agent credentials plan](docs/ssh-and-agent-credentials.md): optional Secure Enclave SSH keys and agent leases. Experimental.
+- [Mac service](apps/service/README.md) and [its design](docs/ssh-and-agent-credentials.md): optional Secure Enclave SSH keys and agent leases. Experimental.
 
 ## Contributing
 
@@ -214,3 +211,5 @@ Issues and pull requests are welcome. For anything that touches the crypto or a 
 ## License
 
 Relocker's own code is [MIT licensed](LICENSE). The bundled Public Suffix List data and its generated rule table are [MPL 2.0 licensed](packages/crypto/data/LICENSE-MPL-2.0.txt).
+
+Passphrases are made from the [EFF Large Wordlist](https://www.eff.org/dice) by the Electronic Frontier Foundation, used under [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/). The copy in [`eff-large-wordlist.ts`](packages/crypto/src/eff-large-wordlist.ts) leaves out the dice numbers and changes nothing else.

@@ -27,7 +27,8 @@ import { VaultClient } from "../src/lib/vault-client.js";
  * checks first, then point this at the binary:
  *
  *   (cd apps/apple/RelockerKit && swift build)
- *   RELOCKER_CHECKS_BIN=apps/apple/RelockerKit/.build/debug/relocker-checks npx vitest run test/apple.interop.test.ts
+ *   cd apps/web
+ *   RELOCKER_CHECKS_BIN="$PWD/../apple/RelockerKit/.build/debug/relocker-checks" npx vitest run test/apple.interop.test.ts
  */
 const BIN = process.env.RELOCKER_CHECKS_BIN;
 const run = promisify(execFile);

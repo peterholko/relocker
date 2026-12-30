@@ -226,9 +226,9 @@ private func listedKeys(_ answer: [UInt8]) throws -> [[UInt8]] {
             #expect(try service.control(SocketServer.management, ["op": "phone-add", "line": line, "name": name])["ok"] as? Bool == false, "\(name.debugDescription)")
         }
         #expect(service.hardware.reasons.count == prompts, "none of them reached a prompt")
-        #expect(try service.control(SocketServer.management, ["op": "phone-add", "line": line, "name": "Peter\u{2019}s iPhone (18 Pro)"])["ok"] as? Bool == true)
+        #expect(try service.control(SocketServer.management, ["op": "phone-add", "line": line, "name": "Pat\u{2019}s iPhone (18 Pro)"])["ok"] as? Bool == true)
         let named = try #require(service.hardware.reasons.last)
-        #expect(named.hasSuffix("The iPhone will be called Peter\u{2019}s iPhone (18 Pro)"))
+        #expect(named.hasSuffix("The iPhone will be called Pat\u{2019}s iPhone (18 Pro)"))
         // Whatever the name says, it says after the code and who asked.
         let code = try #require(named.range(of: #"Code \d{3} \d{3}\. Asked "#, options: .regularExpression))
         #expect(code.upperBound < named.range(of: "The iPhone will be called")!.lowerBound)

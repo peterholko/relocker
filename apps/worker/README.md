@@ -91,15 +91,21 @@ RELOCKER_LIVE_URL=http://localhost:8787 RELOCKER_SETUP_TOKEN=<the token in .dev.
 
 `wrangler.jsonc` is a template: its production block names an example domain and no database. Copy it to `wrangler.local.jsonc`, which git ignores, and put your own values there. `npm run deploy`, `npm run deploy:dry` and `npm run d1:migrate:production` use that copy when it exists. For any other wrangler command that needs your database or domain, add `--config wrangler.local.jsonc`.
 
-These steps act on your Cloudflare account:
+You need a Cloudflare account with a domain in it (the free plan is enough), and [Node.js](../../README.md#quick-start). From a clone of this repository, run `npm install`, then from `apps/worker` sign in with `npx wrangler login` and copy the template: `cp wrangler.jsonc wrangler.local.jsonc`.
+
+These steps act on your Cloudflare account. Run them from `apps/worker`:
 
 1. Create the D1 database (`npx wrangler d1 create relocker`) and put its ID in the production `database_id` in `wrangler.local.jsonc`, along with your domain in `routes` and `APP_ORIGIN`. The top-level `database_id` stays a placeholder for local development, so a command without `--env production` can't reach production.
 2. Apply the migrations with `npm run d1:migrate:production`. Do it again, just before deploying, whenever an update adds a file to `migrations/`: the new code needs the new schema.
-3. Set `SERVER_KEY_B64`, then `SETUP_TOKEN`, with `npx wrangler secret put … --env production`. Or pass both to the first deploy with `npm run deploy -- --secrets-file <file>`, so the Worker never runs without them.
+3. Make the two secrets, and set each with `npx wrangler secret put <name> --env production --config wrangler.local.jsonc`, which asks for the value:
+   - **`SERVER_KEY_B64`** is 32 random bytes in base64. It encrypts your authenticator's seed in the database, so keep it: with a new one, the authenticator has to be replaced. Make it with `node -p 'require("crypto").randomBytes(32).toString("base64")'`.
+   - **`SETUP_TOKEN`** is a one-time password that lets you, and nobody else, create the vault. Make it with `node -p 'require("crypto").randomBytes(24).toString("base64url")'`.
+
+   Or put both in a file and pass it to the first deploy with `npm run deploy -- --secrets-file <file>`, so the Worker never runs without them. Delete the file afterwards.
 4. Put the Chrome extension's ID in `CHROME_EXTENSION_IDS`, and the Apple app IDs in `APPLE_APP_IDS`, in `wrangler.local.jsonc` (see the [extension](../extension/README.md) and [Apple](../apple/README.md) READMEs). Choose `SCAN_LINKING` there too (below).
 5. Deploy with `npm run deploy`. It builds the web app first, so the two always go together, and attaches your domain as a custom domain. The web app's Settings page then shows the version and commit you deployed.
 6. In the zone settings: minimum TLS 1.2, TLS 1.3 on, Always Use HTTPS, and a rate-limiting rule on `/api/auth/*`. The Worker's own throttle, kept in D1, is the authoritative limit either way.
-7. After setup, delete `SETUP_TOKEN`.
+7. Open your domain, create the vault with the setup token, and print your Emergency Kit. Then delete the token: `npx wrangler secret delete SETUP_TOKEN --env production --config wrangler.local.jsonc`.
 
 Replacing a lost authenticator starts here too, with a `RECOVERY_TOKEN` secret ([design](../../docs/design.md#rotating-totp-and-break-glass)). So keep the Cloudflare account's password and second factor where you can reach them without Relocker and without your phone.
 
@@ -131,7 +137,7 @@ npx wrangler secret put ALLOWED_NETWORKS --env production
 ```
 
 - **What to enter:** your public IPv4 address, and your IPv6 prefix as a `/64` if your connection has one (each device has its own IPv6 address inside it). `https://<your vault>/cdn-cgi/trace` shows the address Cloudflare sees you at.
-- **Away from that network:** the website can't be opened. The iPhone and Mac apps and the extension keep filling from the copy they hold, and pick up changes when they're back.
+- **Away from that network:** the website can't be opened. The iPhone and Mac apps and the extension can fill from the copy they hold for up to seven days after their last full sync, and ask each time. After that they need to reach the server again. They can't save a password or make a passkey meanwhile.
 - **If your address changes,** you are locked out until you set the secret again. That goes through Cloudflare's API, not the vault, so it works from anywhere. Deleting the secret opens the vault to every network again.
 - **A setting with nothing valid in it refuses everyone,** so a typing mistake can't quietly open the vault.
 

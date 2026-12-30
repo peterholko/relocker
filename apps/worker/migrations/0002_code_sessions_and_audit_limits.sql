@@ -5,7 +5,7 @@
 -- The table holds only codes waiting at most five minutes for their exchange, so it is made
 -- again rather than altered: a code issued while this runs is lost, and that device starts the
 -- link again. Running this file twice does no harm, which a database exported without its record
--- of migrations needs (apps/server/src/sqlite-store.ts).
+-- of migrations needs.
 DROP TABLE IF EXISTS authorization_codes;
 
 CREATE TABLE authorization_codes (

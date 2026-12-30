@@ -285,10 +285,10 @@ struct DoctorTests {
     }
 
     @Test func readsWhereAServerIs() {
-        #expect(HostKeyLookup.destination("peter@203.0.113.7") == HostKeyLookup.Destination(user: "peter", address: "203.0.113.7", port: 22))
+        #expect(HostKeyLookup.destination("pat@203.0.113.7") == HostKeyLookup.Destination(user: "pat", address: "203.0.113.7", port: 22))
         #expect(HostKeyLookup.destination("vps.example.com") == HostKeyLookup.Destination(user: nil, address: "vps.example.com", port: 22))
         #expect(HostKeyLookup.destination("deploy@vps.example.com:2222") == HostKeyLookup.Destination(user: "deploy", address: "vps.example.com", port: 2222))
-        for bad in ["", "peter@", "@host", "peter@host:0", "peter@host:99999", "peter@host:abc", "pe ter@host", "peter@ho st", "peter@-oProxyCommand=x", "::1", "a:b:c", "ssh-rsa"] where bad != "ssh-rsa" {
+        for bad in ["", "pat@", "@host", "pat@host:0", "pat@host:99999", "pat@host:abc", "pa t@host", "pat@ho st", "pat@-oProxyCommand=x", "::1", "a:b:c", "ssh-rsa"] where bad != "ssh-rsa" {
             #expect(HostKeyLookup.destination(bad) == nil, "\(bad)")
         }
     }

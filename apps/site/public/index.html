@@ -69,7 +69,7 @@
             <a class="btn btn-primary" href="#how">How it works<svg class="ico"><use href="#i-arrow"/></svg></a>
             <a class="btn btn-ghost" href="https://github.com/peterholko/relocker"><svg class="ico"><use href="#i-github"/></svg>Source on GitHub</a>
           </div>
-          <p class="fine"><svg class="ico"><use href="#i-lock"/></svg>MIT licensed. Internal reviews done; no independent security audit yet.</p>
+          <p class="fine"><svg class="ico"><use href="#i-lock"/></svg>MIT licensed. Reviewed with AI models; no independent security audit yet.</p>
         </div>
         <div class="hero-art" aria-hidden="true">
           <img class="app-icon big" src="/assets/relocker.svg" alt="" width="240" height="240">
@@ -108,12 +108,12 @@
         <ul class="cards">
           <li class="card"><svg class="ico-lg"><use href="#i-shield"/></svg><h3>Client-side item encryption</h3><p>Vault item contents, including titles, websites, usernames, notes and passwords, are encrypted before they leave your device.</p></li>
           <li class="card"><svg class="ico-lg"><use href="#i-key"/></svg><h3>Three things to sign in</h3><p>A master password, a Secret Key from your printed Emergency Kit, and a one-time code. A stolen database alone cannot verify password guesses without your Secret Key.</p></li>
-          <li class="card"><svg class="ico-lg"><use href="#i-pointer"/></svg><h3>Fills where you sign in</h3><p>A click in Chrome, or AutoFill behind Face ID and Touch ID on iPhone and Mac. Matching logins appear for the current site; filling one saved elsewhere requires an explicit choice.</p></li>
+          <li class="card"><svg class="ico-lg"><use href="#i-pointer"/></svg><h3>Fills where you sign in</h3><p>A click in Chrome, or AutoFill on iPhone and Mac. Chrome fills only a login saved for the site you're on. On iPhone and Mac, one saved for another site takes a search and a confirmation.</p></li>
           <li class="card"><svg class="ico-lg"><use href="#i-devices"/></svg><h3>Each device gets what it needs</h3><p>Chrome receives the key for logins and nothing else, so it can't open your API keys or passkeys.</p></li>
           <li class="card"><svg class="ico-lg"><use href="#i-qr"/></svg><h3>Devices you approve</h3><p>Every device is linked through an approval that needs a fresh code. An iPhone links by scanning a one-time QR code.</p></li>
           <li class="card"><svg class="ico-lg"><use href="#i-archive"/></svg><h3>Backups you can check</h3><p>Download an encrypted backup, verify that it opens, and restore it onto an empty server. A plain export is there if you ever want to leave.</p></li>
           <li class="card"><svg class="ico-lg"><use href="#i-list"/></svg><h3>A record of what happened</h3><p>Sign-ins, new devices, exports and item changes are listed in an activity log.</p></li>
-          <li class="card"><svg class="ico-lg"><use href="#i-home"/></svg><h3>Kept to your network</h3><p>One setting makes the server refuse every address but your own. Away from home, the apps keep filling from the copy they hold.</p></li>
+          <li class="card"><svg class="ico-lg"><use href="#i-home"/></svg><h3>Kept to your network</h3><p>One setting makes the server refuse every address but your own. Away from home, the apps can fill from the copy they hold for up to seven days after their last full sync, and ask each time.</p></li>
           <li class="card"><svg class="ico-lg"><use href="#i-feather"/></svg><h3>Nothing extra</h3><p>No email, no analytics, no third-party crypto libraries: WebCrypto in TypeScript, and Apple's CryptoKit, CommonCrypto and Security frameworks in Swift.</p></li>
         </ul>
       </div>
@@ -171,7 +171,7 @@
               <ul class="ticks">
                 <li><strong>Web app:</strong> the whole vault, the password generator, devices, backups and the activity log.</li>
                 <li><strong>Chrome extension:</strong> fills logins and one-time codes on a click, with no always-on content script.</li>
-                <li><strong>iPhone and Mac:</strong> AutoFill for passwords and passkeys, unlocked with Face ID, Touch ID or Apple Watch. Relocker is your passkey provider.</li>
+                <li><strong>iPhone and Mac:</strong> AutoFill for passwords and passkeys, unlocked with Face ID, Touch ID or your passcode, or an Apple Watch on the Mac. New passkeys use ES384 or RSA keys, so a site that accepts only ES256 can't use one.</li>
               </ul>
             </div>
           </article>
@@ -181,7 +181,7 @@
               <h3>Relocker OTP</h3>
               <p class="app-sub">iPhone · offline</p>
               <ul class="ticks">
-                <li><strong>The code that unlocks Relocker,</strong> kept out of the vault and out of the Relocker app. A compromised Relocker app gets only your logins and passkeys.</li>
+                <li><strong>The code that unlocks Relocker,</strong> kept out of the vault and out of the Relocker app. A compromised Relocker app gets your logins and passkeys. To open the rest it would also need a code, or a copy of your server's data.</li>
                 <li><strong>Offline:</strong> it makes no network requests and shares nothing with Relocker. Its accounts are sealed on the phone, with encrypted backups.</li>
                 <li><strong>Optional:</strong> it's the same phone, not a second device, and any authenticator app works in its place.</li>
               </ul>
@@ -196,7 +196,7 @@
         <header class="section-head">
           <p class="eyebrow">Self-host</p>
           <h2>It runs in your own Cloudflare account.</h2>
-          <p>One Worker and one D1 database. The apps and the extension simply point at your address. A separate server for your own machine is in development.</p>
+          <p>One Worker and one D1 database. You need a Cloudflare account with a domain in it, and Node.js on your computer. A separate server for your own machine is in development.</p>
         </header>
         <div class="hosts">
           <article class="host">
@@ -205,17 +205,19 @@
               <div><dt>Runs on</dt><dd>Workers</dd></div>
               <div><dt>Database</dt><dd>D1</dd></div>
               <div><dt>HTTPS</dt><dd>Cloudflare's</dd></div>
-              <div><dt>Cost</dt><dd>Fits the free plan</dd></div>
+              <div><dt>Cost</dt><dd>Fits the free plan, plus a domain you own</dd></div>
             </dl>
-<pre><code>npm install &amp;&amp; npm run build --workspace @relocker/web
-cd apps/worker
+<pre><code>git clone https://github.com/peterholko/relocker.git
+cd relocker &amp;&amp; npm install &amp;&amp; cd apps/worker
+npx wrangler login
 npx wrangler d1 create relocker
-cp wrangler.jsonc wrangler.local.jsonc  # domain &amp; database ID
-# set SERVER_KEY_B64 &amp; SETUP_TOKEN via wrangler secret put
-npm run d1:migrate:production &amp;&amp; npm run deploy</code></pre>
+cp wrangler.jsonc wrangler.local.jsonc  # your domain &amp; database ID
+npm run d1:migrate:production
+# set SERVER_KEY_B64 &amp; SETUP_TOKEN: see the full steps
+npm run deploy</code></pre>
           </article>
         </div>
-        <p class="note">Then open your domain, create the vault and print your Emergency Kit. The extension and the Apple apps are built from source and pointed at your server.</p>
+        <p class="note">That's the outline. The <a href="https://github.com/peterholko/relocker/blob/main/apps/worker/README.md#deploying">full steps</a> say what to put in each setting and how to make the two secrets. Then open your domain, create the vault and print your Emergency Kit. The extension and the Apple apps are built from source and pointed at your server.</p>
       </div>
     </section>
 
@@ -234,6 +236,7 @@ npm run d1:migrate:production &amp;&amp; npm run deploy</code></pre>
                 <li>A hash of your sign-in key</li>
                 <li>Your one-time-code seed, encrypted under a server key</li>
                 <li>How many items each collection holds, their rough sizes and timestamps</li>
+                <li>Your devices and browsers, and a log of sign-ins and of when items were used or changed</li>
               </ul>
             </div>
             <div class="ledger-col never">
@@ -256,7 +259,7 @@ npm run d1:migrate:production &amp;&amp; npm run deploy</code></pre>
           <svg class="ico-lg"><use href="#i-shield"/></svg>
           <div>
             <h3>Early, with no independent audit yet</h3>
-            <p>Relocker is a personal project. Internal security reviews have been completed, but it has not had an independent third-party audit yet. Read the design and threat model on GitHub, and please don't trust it with passwords you can't afford to lose until an external assessment is complete.</p>
+            <p>Relocker is a personal project. It has been reviewed with AI models, but it has not had an independent third-party audit yet, and some checks of AutoFill and passkeys on real devices are still open. Read the design and threat model on GitHub, and please don't trust it with passwords you can't afford to lose until an external assessment is complete.</p>
           </div>
         </aside>
       </div>
@@ -279,7 +282,7 @@ npm run d1:migrate:production &amp;&amp; npm run deploy</code></pre>
           </details>
           <details>
             <summary>Why is Relocker OTP a separate app?</summary>
-            <p>The code that guards your vault can't be kept in the vault: you would need the vault open to sign in to it. Keeping it out of the Relocker app as well means a compromised Relocker app gets only your logins and passkeys. Any authenticator app works in its place.</p>
+            <p>The code that guards your vault can't be kept in the vault: you would need the vault open to sign in to it. It's kept out of the Relocker app too. That app sees your master password and Secret Key when you first unlock it, so the code is what a compromised one would still need to sign in and open everything else. Any authenticator app works in its place.</p>
           </details>
           <details>
             <summary>Can a family or team share a vault?</summary>
@@ -287,11 +290,11 @@ npm run d1:migrate:production &amp;&amp; npm run deploy</code></pre>
           </details>
           <details>
             <summary>Do I have to use Cloudflare?</summary>
-            <p>Today, yes. The server runs in your own Cloudflare account: there's no machine to patch, and the free plan covers a personal vault. It stores encrypted vault items plus sign-in and device data. A separate server for your own machine is in development, with no release date yet.</p>
+            <p>Today, yes. The server runs in your own Cloudflare account, on a domain you own: there's no machine to patch, and the free plan covers a personal vault. It stores encrypted vault items plus sign-in and device data. A separate server for your own machine is in development, with no release date yet.</p>
           </details>
           <details>
             <summary>Are the apps in the App Store or the Chrome Web Store?</summary>
-            <p>No. You build the extension and the Apple apps from source. A build installed from Xcode with a paid Apple developer account has to be reinstalled once a year. Relocker and Relocker OTP installed together expire on the same day, which stops both AutoFill and your sign-in code—install fresh builds before that date.</p>
+            <p>No. You build the extension and the Apple apps from source. A build installed from Xcode with a paid Apple developer account has to be reinstalled once a year. Relocker and Relocker OTP built around the same time stop opening around the same time, and then the phone gives you neither AutoFill nor a sign-in code. Relocker OTP shows its date under Backups; install fresh builds before it.</p>
           </details>
           <details>
             <summary>Can I move my passwords out again?</summary>

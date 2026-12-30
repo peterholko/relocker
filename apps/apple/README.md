@@ -7,7 +7,7 @@ Also here: [Relocker OTP](#relocker-otp), a separate offline iPhone app for sign
 ## Status
 
 - **Checked:**
-  - `RelockerKit`'s crypto, sync and passkey code reproduces the shared test vectors byte for byte, and passes its own checks (212 in all, the Authenticator's, the app model's, the lease approval's and the logo's included), with `relocker-checks`.
+  - `RelockerKit`'s crypto, sync and passkey code reproduces the shared test vectors byte for byte, and passes its own checks (210 in all, Relocker OTP's, the app model's, the lease approval's and the logo's included), with `relocker-checks`.
   - The Swift client works against the real Worker over HTTP, with the TypeScript web client on the other side ([apple.interop.test.ts](../web/test/apple.interop.test.ts)).
   - All five targets build with Xcode 27.2 for iPhone, the iOS Simulator and the Mac, in Debug and Release, with no warnings, and Xcode's analyzer finds nothing.
   - In the iOS 27.2 Simulator, the signed iPhone app launches to its link screen, opens its App Group container and Keychain group without errors, and the system registers its AutoFill extension.
@@ -39,13 +39,11 @@ Also here: [Relocker OTP](#relocker-otp), a separate offline iPhone app for sign
   - `RelockerLeasesUI`: the iPhone's approval keys, the model behind the approval screens, and the screens. Only the Relocker iPhone app links it.
   - `AuthenticatorCore`: Relocker OTP's accounts, setup links, sealed store and backups. It uses `RelockerCore`'s TOTP and crypto, and nothing that talks to the server.
   - `RelockerChecks` and `relocker-checks`: every check, run with only the Command Line Tools. There's no XCTest target, on purpose: to find tests, XCTest sets up every class in its process, and with AuthenticationServices linked that opens the Contacts database, which can make macOS ask whoever ran the tests for Contacts access.
-- `project.yml`: the XcodeGen spec for five targets, and the UI tests'. `Relocker` and `RelockerAutoFill` are for the iPhone; `RelockerMac` and `RelockerMacAutoFill` for the Mac; `RelockerAuthenticator` is the separate Authenticator app. Choose `Relocker` to run on your iPhone: with `RelockerMac` selected, Xcode calls an iPhone a mismatched platform.
+- `project.yml`: the XcodeGen spec for five targets, and the UI tests'. `Relocker` and `RelockerAutoFill` are for the iPhone; `RelockerMac` and `RelockerMacAutoFill` for the Mac; `RelockerAuthenticator` is Relocker OTP. Choose `Relocker` to run on your iPhone: with `RelockerMac` selected, Xcode calls an iPhone a mismatched platform.
 - `LeaseTestHost/` and `LeaseUITests/`: the lease approval screens' UI test, and the app it drives. The app is for the simulator only, and no part of Relocker.
-- `Authenticator/`: the Authenticator's SwiftUI screens, Keychain keys and icon. The icon is there twice, in `AppIcon` and in `Logo`, which the opening and locked screens show. Change both together; a check compares them.
+- `Authenticator/`: Relocker OTP's SwiftUI screens, Keychain keys and icon. The icon is there twice, in `AppIcon` and in `Logo`, which the opening and locked screens show. Change both together; a check compares them.
 - `iOS/` and `macOS/` contain each target's entry point and app icon. Both icons are the web app's gear and keyhole (`apps/web/public/relocker.svg`), drawn by the same code as the logo inside the app. To draw them again, run `swift run relocker-checks render-icons --apps ..` from `RelockerKit`. It writes the Mac's ten sizes and the iPhone's single 1024-pixel icon, which has no alpha channel because iOS rounds the corners itself.
 - `Config/Relocker.xcconfig`: the bundle ID prefix, the server, the App Group and the Keychain group, with placeholder values. `Local.xcconfig` (ignored by git) holds your own: your team, your prefix and your server's domain.
-
-On GitHub Actions (off for now), if the runner cannot draw SwiftUI content off screen, `relocker-checks` reports its two visual screen checks as `LEFT OUT`. It still checks that the sample gallery states exist and that a locked model holds no decrypted items. A failed rendering probe remains a test failure outside GitHub Actions.
 
 ### Which build is on a device
 
@@ -107,10 +105,10 @@ apps/apple/scripts/check.sh
 
 With only the Command Line Tools it builds `RelockerKit`, runs its checks and type-checks the Mac entry points. With Xcode selected (by `xcode-select`, or `DEVELOPER_DIR=/path/to/Xcode.app/Contents/Developer` for a copy that isn't), it also builds every target unsigned, into `apps/apple/DerivedData`.
 
-The interop test runs the Swift client against the real Worker:
+The interop test runs the Swift client against the real Worker. Run it from the top of the repository, after `check.sh`; without a full path to that program, the test is skipped:
 
 ```bash
-RELOCKER_CHECKS_BIN=apps/apple/RelockerKit/.build/debug/relocker-checks npm test --workspace @relocker/web
+RELOCKER_CHECKS_BIN="$PWD/apps/apple/RelockerKit/.build/debug/relocker-checks" npm test --workspace @relocker/web
 ```
 
 To look at the Mac app's screens without a signed build, draw them into PNGs, in light and dark, from a sample vault on the checks' in-memory device. No window appears, and nothing touches the Keychain or the clipboard. From `RelockerKit`:
@@ -123,8 +121,13 @@ swift run relocker-checks render-ui --out /tmp/relocker-screens
 
 ## Building with Xcode
 
+You need:
+- **Xcode 26.2 or later,** and an iPhone on iOS 17.4 or later, or a Mac on macOS 14.4 or later. Saving passwords needs iOS 26.2, and approving leases iOS 26.
+- **A paid Apple Developer membership** for the vault apps: a free account can't sign the associated domain they link through. Relocker OTP builds with a free one, and then stops opening after a week.
+- **Developer Mode** turned on on the iPhone, under **Settings > Privacy & Security**.
+
 1. Install Xcode and `xcodegen` (`brew install xcodegen`). The iOS Simulator is a separate download: `xcodebuild -downloadPlatform iOS`.
-2. Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig`, set `DEVELOPMENT_TEAM`, set `RELOCKER_BUNDLE_PREFIX` to a reverse-DNS name you own, and set `RELOCKER_DOMAIN` to your server's domain. Bundle IDs are permanent once registered.
+2. Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig`, set `DEVELOPMENT_TEAM` to your team ID (ten letters and digits, under **Membership details** on developer.apple.com), set `RELOCKER_BUNDLE_PREFIX` to a reverse-DNS name you own, and set `RELOCKER_DOMAIN` to your server's domain. Bundle IDs are permanent once registered.
 3. From `apps/apple`, run `xcodegen generate` and open `Relocker.xcodeproj`. Automatic signing registers the App IDs, the iPhone's App Group and the associated domain. The Mac's App Group begins with your team ID (`TEAMID.PREFIX`), which macOS allows without registering it.
 4. Run `scripts/check.sh` from `apps/apple`: it runs `RelockerKit`'s checks and builds every target unsigned.
 5. Put the two app IDs (`TEAMID.PREFIX` and `TEAMID.PREFIX.mac`) in the Worker's `APPLE_APP_IDS`, and deploy it, so the association file lists them.
@@ -219,9 +222,9 @@ The simulator can't show these, because its key is software and asks for no Face
 
 ## Not in this version
 
-- Editing items on the phone or Mac, including adding a scanned authenticator code: the apps read logins and create passkeys only.
+- Editing items in the iPhone or Mac app, including adding a scanned authenticator code. AutoFill is the only part that writes to your vault: it creates passkeys, and on iPhone it saves new passwords and updates changed ones.
 - iPad-specific layouts: it runs as an iPhone app.
-- The Mac service for SSH and GitHub credentials (S1 onwards in the [SSH plan](../../docs/ssh-and-agent-credentials.md)). It is a separate device and program.
+- The Mac service for SSH and GitHub credentials ([its design](../../docs/ssh-and-agent-credentials.md)). It is a separate device and program.
 
 ## Relocker OTP
 

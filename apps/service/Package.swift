@@ -6,7 +6,7 @@ import PackageDescription
 // `relocker` tool is assembled into Relocker.app by scripts/assemble.sh, because a bare binary
 // can't carry the provisioning profile that the keychain rules need.
 //
-// Status is in README.md and in the plan's section "What is built".
+// Status is in README.md, and in that document's section "Not built yet".
 let package = Package(
     name: "RelockerService",
     // macOS 26 is the first whose Secure Enclave makes the post-quantum keys the service uses
